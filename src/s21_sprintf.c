@@ -17,6 +17,8 @@ typedef struct {
     char specifier;
 } Format_info;
 
+int process_value(char **str,Format_info *info_for_include, va_list args);//хер его знает на какое место эту функцию ставить в списке
+int int_to_str(char** str,int arg,int precision);
 
 // возращает количество записанных элементов
 int specifier_processing(char **str, const char **format, va_list args);
@@ -28,15 +30,14 @@ int parse_specifier(const char **new_ptr, Format_info* format_info);
 int just_copy(char **str, const char **format);
 
 int s21_sprintf(char *str, const char *format, ...){
-    va_list args; // переменная для доступа к аргументам
-    va_start(args, format); // инициализация, вторым аргументом подается последняя именнованный парамент перед ...
+    va_list args;
+    va_start(args, format);
 
-    int count = 0; // sprintf возращает количество записанных символов 
+    int count = 0;
 
     while(*format){
         if (*format == '%'){
             format++;
-            // по ссылке чтобы сдвигать значение указателя
             count += specifier_processing(&str, &format, args);
         }
         else {
@@ -54,14 +55,16 @@ int s21_sprintf(char *str, const char *format, ...){
 
 int specifier_processing(char **str, const char **format, va_list args){
     int count = 0;
-
+    //--------
+    //Егор должен понять что тут творится...
+    //str--;
+    //char *cryyyyy=*str;
+    //printf("%s\n",cryyyyy);
+    //-------
     const char *new_ptr = *format;
 
-    // Просто используем args чтобы компилятор не ругался
-    (void)args;  // Это убирает предупреждение
-
     Flag flags = {0, 0, 0};
-    Format_info format_info = {flags, 0, 0, 0, '0'};
+    Format_info format_info = {flags, 0, 6, 0, '0'};
 
     //%[флаги][ширина][.точность][длина]спецификатор
     
@@ -76,12 +79,13 @@ int specifier_processing(char **str, const char **format, va_list args){
     parse_length(&new_ptr, &format_info);
 
     int correct_specifier = parse_specifier(&new_ptr,&format_info);
-    
+    printf("%d\n",correct_specifier);
+    //correct_specifier=1;
     if (correct_specifier){
         //сonflict();
         // когда не хватает аргументов надо -1 вернуть
         // когда ошибка в кодировке например %ls нереально преобразовать в такое
-        //count = process_value();
+        count = process_value(str,&format_info,args);
         *format = new_ptr;
     } else {
         new_ptr = *format; // сдвигаем на начало
@@ -91,6 +95,77 @@ int specifier_processing(char **str, const char **format, va_list args){
     }
     
     return count;
+}
+
+//Для удобства
+/*typedef struct {
+    int minus;
+    int plus;
+    int space_bar;
+} Flag;
+
+typedef struct {
+    Flag flags;
+    int width;
+    int precision;
+    int length;
+    char specifier;
+} Format_info;*/
+
+int process_value(char **str,Format_info *info_for_include, va_list args){
+    int count = 0;
+    printf("%c\n",info_for_include->specifier);
+    switch(info_for_include->specifier){
+        case 'c':{
+            **str = (char)va_arg(args,int);
+            (*str)++;
+            count = 1;
+        }break;
+        case 'd':{
+            int arg = va_arg(args,int);
+            count = int_to_str(str,arg,0);
+        }break;
+        case 'f':{
+            float arg = va_arg(args,double);
+            int for_convert=1;
+            for(int i =0;i<info_for_include->precision;i++) for_convert*=10;
+            int int_arg=(int)(arg*for_convert);
+            count = int_to_str(str,int_arg,info_for_include->precision);
+        };
+    }
+    return count;
+}
+
+int int_to_str(char** str,int arg,int precision){
+    int count=0;
+    int i=0;
+    int arr[100];
+    int is_negative=0;
+    if(arg<0){
+        arg=-arg;
+        is_negative=1;
+    }
+    do{
+        arr[i]=arg%10;
+        arg/=10;
+        i++;
+    }while(arg>0);
+    if(is_negative){
+        **str='-';
+        (*str)++;
+        count++;
+    }
+    for(int j=i-1;j>=0;j--){
+        if(i-j==precision){
+            **str='.';
+            (*str)++;
+            count++;
+        }
+        **str=arr[j]+48;
+        (*str)++;
+        count++;
+    }
+return count;
 }
 
 void parse_flags(const char **new_ptr, Format_info* format_info){
@@ -141,10 +216,11 @@ void parse_precision(const char **new_ptr, Format_info* format_info){
 void parse_length(const char **new_ptr, Format_info* format_info){
     if (**new_ptr == 'h'){
         format_info -> length = 'h';
+        (*new_ptr)++;
     } else if (**new_ptr == 'l'){
         format_info -> length = 'l';
+        (*new_ptr)++;
     }
-    (*new_ptr)++;
 }
 
 int parse_specifier(const char **new_ptr, Format_info* format_info){
