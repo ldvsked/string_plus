@@ -6,10 +6,16 @@ clean:
 test:
 	cd ../tests && make test
 
-# флаг -c скипает стадию линковки, поскольку линковка подразумевает наличие main()
-s21_string.a:
-	gcc -c -Wall -Werror -Wextra *.h -o s21_string.o
-	ar rcs $@ s21_string.o 
+SRCS = $(wildcard *.c)
+OBJS = $(SRCS:.c=.o)
+
+s21_string.a: $(OBJS)
+	ar rcs $@ $^
 	ranlib $@
 
+%.o: %.c s21_string.h
+	gcc -c -Wall -Werror -Wextra $< -o $@
+
+
 # gcov_report
+

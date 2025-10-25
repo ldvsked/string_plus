@@ -1,6 +1,5 @@
 #ifndef s21_string_h
 #define s21_string_h
-#define NULL __DARWIN_NULL
 
 #include <stdio.h>
 
