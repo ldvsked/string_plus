@@ -28,6 +28,7 @@ Suite * strlen_suite(void) {
     s = suite_create("strlen");
     tc_core = tcase_create("Core");
     tcase_add_test(tc_core, test_s21_strlen);
+    suite_add_tcase(s, tc_core);
 
     return s;
 }
@@ -40,8 +41,9 @@ int main(void) {
     s = strlen_suite();
     sr = srunner_create(s);
 
-    srunner_run_all(sr, CK_NORMAL);
+    srunner_run_all(sr, CK_VERBOSE); // CK_NORMAL
     number_failed = srunner_ntests_failed(sr);
     srunner_free(sr);
     return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
+
