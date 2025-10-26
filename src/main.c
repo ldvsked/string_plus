@@ -4,9 +4,10 @@
 int main(){
 
     char str[256];
-    float f = 356.654;
-    s21_sprintf(str,"Abcd %f ffrrrsss",f);
-    printf("Abcd %f ffrrrsss\n",f);
+    //double f = 356.888006;
+    //unsigned int f = -300;
+    s21_sprintf(str,"Abcd %s ffrrrsss","ABCDEF");
+    printf("Abcd %s ffrrrsss\n","ABCDEF");
 
     printf("  %s",str);
 
