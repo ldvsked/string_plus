@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-typedef unsigned long size_t;
+typedef unsigned long s21_size_t;
 
 // void *memchr(const void *str, int c, size_t n);
 // int memcmp(const void *str1, const void *str2, size_t n);
@@ -12,13 +12,13 @@ typedef unsigned long size_t;
 // char *strncat(char *dest, const char *src, size_t n);
 // char *strchr(const char *str, int c);
 // int strncmp(const char *str1, const char *str2, size_t n);
-// char *strncpy(char *dest, const char *src, size_t n);
-// size_t strcspn(const char *str1, const char *str2);
+char* s21_strncpy(char* dest, const char* src, s21_size_t n);
+// s21_size_t strcspn(const char *str1, const char *str2);
 // char *strerror(int errnum);
-size_t s21_strlen(const char *str);
+s21_size_t s21_strlen(const char* str);
 // char *strpbrk(const char *str1, const char *str2);
 // char *strrchr(const char *str, int c);
 // char *strstr(const char *haystack, const char *needle);
 // char *strtok(char *str, const char *delim);
 
-#endif // s21_string_h
+#endif  // s21_string_h

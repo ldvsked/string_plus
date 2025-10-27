@@ -2,48 +2,102 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "../src/s21_string.h"
 
-START_TEST (test_s21_strlen) {
-    ck_assert(s21_strlen("Hello World") == strlen("Hello World"));
-    ck_assert(s21_strlen("123") == strlen("123"));
-    ck_assert(s21_strlen("") == strlen(""));
-    ck_assert(s21_strlen(" ") == strlen(" "));
+START_TEST(test_s21_strlen) {
+  ck_assert(s21_strlen("Hello World") == strlen("Hello World"));
+  ck_assert(s21_strlen("123") == strlen("123"));
+  ck_assert(s21_strlen("") == strlen(""));
+  ck_assert(s21_strlen(" ") == strlen(" "));
 
-    ck_assert(s21_strlen("Hello world\0") == strlen("Hello world\0"));
-    ck_assert(s21_strlen("Hello world\n\0") == strlen("Hello world\n\0"));
-    ck_assert(s21_strlen("a\n\0") == strlen("a\n\0"));
-    ck_assert(s21_strlen(" \n\0") == strlen(" \n\0"));
-    ck_assert(s21_strlen(" \0") == strlen(" \0"));
-    ck_assert(s21_strlen("\n\0") == strlen("\n\0"));
-    ck_assert(s21_strlen("\0") == strlen("\0"));
-
+  ck_assert(s21_strlen("Hello world\0") == strlen("Hello world\0"));
+  ck_assert(s21_strlen("Hello world\n\0") == strlen("Hello world\n\0"));
+  ck_assert(s21_strlen("a\n\0") == strlen("a\n\0"));
+  ck_assert(s21_strlen(" \n\0") == strlen(" \n\0"));
+  ck_assert(s21_strlen(" \0") == strlen(" \0"));
+  ck_assert(s21_strlen("\n\0") == strlen("\n\0"));
+  ck_assert(s21_strlen("\0") == strlen("\0"));
 }
 END_TEST
 
-Suite * strlen_suite(void) {
-    Suite *s;
-    TCase *tc_core;
+START_TEST(test_s21_strncpy) {
+  char data1[] = "Hello";
+  //   char data2[] = "";
+  //   char data3[] = "a\n\0";
+  //   char data4[] = " \n\0";
+  //   char data5[] = " \0";
+  //   char data6[] = "\n\0";
+  //   char data7[] = "\0";
 
-    s = suite_create("strlen");
-    tc_core = tcase_create("Core");
-    tcase_add_test(tc_core, test_s21_strlen);
-    suite_add_tcase(s, tc_core);
+  // n < dst - все помещается, копируем всю строку и дополняем нулями остаток
+  char s21_dest1[20];
+  char native_dest1[20];
+  s21_strncpy(s21_dest1, data1, strlen(data1));
+  strncpy(native_dest1, data1, strlen(data1));
+  s21_dest1[strlen(data1)] = '\0';
+  native_dest1[strlen(data1)] = '\0';
+  ck_assert(strcmp(s21_dest1, native_dest1) == 0);
 
-    return s;
+  // n == dst помещается
+  char s21_dest2[strlen(data1)];
+  char native_dest2[strlen(data1)];
+  s21_strncpy(s21_dest2, data1, strlen(data1));
+  strncpy(native_dest2, data1, strlen(data1));
+  s21_dest2[strlen(data1)] = '\0';
+  native_dest2[strlen(data1)] = '\0';
+  ck_assert(strcmp(s21_dest2, native_dest2) == 0);
+
+  // n > dst - не влезает, копируем то что вмещается. пытаемся скопировать всю
+  // строку
+  char s21_dest3[2];
+  char native_dest3[2];
+  s21_strncpy(s21_dest3, data1, strlen(data1));
+  strncpy(native_dest3, data1, strlen(data1));
+  s21_dest3[strlen(data1)] = '\0';
+  native_dest3[strlen(data1)] = '\0';
+  ck_assert(strcmp(s21_dest3, native_dest3) == 0);
+
+  // n < dst - все помещается. пытаемся скопировать больше длины строки
+  char s21_dest4[20];
+  char native_dest4[20];
+  s21_strncpy(s21_dest4, data1, 10);
+  strncpy(native_dest4, data1, 10);
+  s21_dest4[strlen(data1)] = '\0';
+  native_dest4[strlen(data1)] = '\0';
+  ck_assert(strcmp(s21_dest4, native_dest4) == 0);
+}
+END_TEST
+
+Suite* strlen_suite(void) {
+  Suite* s;
+  TCase* tc_strlen;
+  TCase* tc_strncpy;  // new test case
+
+  s = suite_create("s21_string");
+
+  tc_strlen = tcase_create("strlen");
+  tcase_add_test(tc_strlen, test_s21_strlen);
+  suite_add_tcase(s, tc_strlen);
+
+  // new test case
+  tc_strncpy = tcase_create("strncpy");
+  tcase_add_test(tc_strncpy, test_s21_strncpy);
+  suite_add_tcase(s, tc_strncpy);
+
+  return s;
 }
 
 int main(void) {
-    int number_failed = 0;
-    Suite *s;
-    SRunner *sr;
+  int number_failed = 0;
+  Suite* s;
+  SRunner* sr;
 
-    s = strlen_suite();
-    sr = srunner_create(s);
+  s = strlen_suite();
+  sr = srunner_create(s);
 
-    srunner_run_all(sr, CK_VERBOSE); // CK_NORMAL
-    number_failed = srunner_ntests_failed(sr);
-    srunner_free(sr);
-    return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
+  srunner_run_all(sr, CK_VERBOSE);  // or CK_NORMAL?
+  number_failed = srunner_ntests_failed(sr);
+  srunner_free(sr);
+  return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
-
