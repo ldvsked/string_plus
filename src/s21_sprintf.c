@@ -4,20 +4,22 @@
 #include "s21_string.h"
 
 typedef struct {
-  int minus;
-  int plus;
-  int space_bar;
+    int minus;
+    int plus;
+    int space_bar;
 } Flag;
 
 typedef struct {
-  Flag flags;
-  int width;
-  int precision;
-  int length;
-  char specifier;
+    Flag flags;
+    int width;
+    int precision;
+    int length;
+    char specifier;
 } Format_info;
 
-int process_value(char **str, Format_info *info_for_include,va_list args);  //хер его знает на какое место эту функцию ставить в списке
+int process_value(
+    char **str, Format_info *info_for_include,
+    va_list args);  // хер его знает на какое место эту функцию ставить в списке
 int int_to_str(char **str, long long arg, int precision);
 
 // возращает количество записанных элементов
@@ -30,249 +32,254 @@ int parse_specifier(const char **new_ptr, Format_info *format_info);
 int just_copy(char **str, const char **format);
 
 int s21_sprintf(char *str, const char *format, ...) {
-  va_list args;
-  va_start(args, format);
+    va_list args;
+    va_start(args, format);
 
-  int count = 0;
+    int count = 0;
 
-  while (*format) {
-    if (*format == '%') {
-      format++;
-      count += specifier_processing(&str, &format, args);
-    } else {
-      *str = *format;
-      str++;
-      count++;
-      format++;
+    while (*format) {
+        if (*format == '%') {
+            format++;
+            count += specifier_processing(&str, &format, args);
+        } else {
+            *str = *format;
+            str++;
+            count++;
+            format++;
+        }
     }
-  }
 
-  *str = '\0';
-  va_end(args);
-  return count;
+    *str = '\0';
+    va_end(args);
+    return count;
 }
 
 int specifier_processing(char **str, const char **format, va_list args) {
-  int count = 0;
-  const char *new_ptr = *format;
+    int count = 0;
+    const char *new_ptr = *format;
 
-  Flag flags = {0, 0, 0};
-  Format_info format_info = {flags, 0, 6, 0, '0'};
+    Flag flags = {0, 0, 0};
+    Format_info format_info = {flags, 0, 6, 0, '0'};
 
-  //%[флаги][ширина][.точность][длина]спецификатор
+    //%[флаги][ширина][.точность][длина]спецификатор
 
-  //надо все распарсить а потом обработать
+    // надо все распарсить а потом обработать
 
-  //если не валидный спецификатор то просто записываем строку как есть
-  //аргумент не трогаем
-  int is_precision = 0;
-  parse_flags(&new_ptr, &format_info);
-  parse_width(&new_ptr, &format_info);
-  is_precision = parse_precision(&new_ptr, &format_info);  //Изменил для точности для строки
-  parse_length(&new_ptr, &format_info);
+    // если не валидный спецификатор то просто записываем строку как есть
+    // аргумент не трогаем
+    int is_precision = 0;
+    parse_flags(&new_ptr, &format_info);
+    parse_width(&new_ptr, &format_info);
+    is_precision = parse_precision(
+        &new_ptr, &format_info);  // Изменил для точности для строки
+    parse_length(&new_ptr, &format_info);
 
-  int correct_specifier = parse_specifier(&new_ptr, &format_info);
-  if (correct_specifier) {
-    //сonflict();
-    // когда не хватает аргументов надо -1 вернуть
-    // когда ошибка в кодировке например %ls нереально преобразовать в такое
-    if (format_info.specifier == 's' && !is_precision) format_info.precision = 0;
-    count = process_value(str, &format_info, args);
-    *format = new_ptr;
-  } else {
-    new_ptr = *format;  // сдвигаем на начало
-    **str = '%';
-    (*str)++;
-    count = just_copy(str, format);
-  }
+    int correct_specifier = parse_specifier(&new_ptr, &format_info);
+    if (correct_specifier) {
+        // сonflict();
+        //  когда не хватает аргументов надо -1 вернуть
+        //  когда ошибка в кодировке например %ls нереально преобразовать в
+        //  такое
+        if (format_info.specifier == 's' && !is_precision)
+            format_info.precision = 0;
+        count = process_value(str, &format_info, args);
+        *format = new_ptr;
+    } else {
+        new_ptr = *format;  // сдвигаем на начало
+        **str = '%';
+        (*str)++;
+        count = just_copy(str, format);
+    }
 
-  return count;
+    return count;
 }
 
 int process_value(char **str, Format_info *info_for_include, va_list args) {
-  int count = 0;
-  printf("%c\n", info_for_include->specifier);
-  switch (info_for_include->specifier) {
-    case 'c': {
-      **str = (char)va_arg(args, int);
-      (*str)++;
-      count = 1;
-    } break;
-    case 'd': {
-      int arg = va_arg(args, int);
-      count = int_to_str(str, arg, 0);
-    } break;
-    case 'f': {
-      double arg = va_arg(args, double);
-      long long for_convert = 1;
-      for (int i = 0; i < info_for_include->precision; i++) for_convert *= 10;
-      double scaled = arg * for_convert;
-      long long int_arg;
-      if (scaled >= 0) {
-        int_arg = (long long)(scaled + 0.5);
-      } else {
-        int_arg = (long long)(scaled - 0.5);
-      }
-      count = int_to_str(str, int_arg, info_for_include->precision);
-    } break;
-    case 'u': {
-      unsigned int arg = va_arg(args, unsigned int);
-      count = int_to_str(str, arg, 0);
-    } break;
-    case 's': {
-      count = 0;
-      char *arg = va_arg(args, char *);
-      if (info_for_include->precision == 0) info_for_include->precision = 10000;
-      int i = 0;
-      while (arg[i] != '\0' && i < info_for_include->precision) {
-        **str = arg[i];
-        (*str)++;
-        i++;
-        count++;
-      }
-    } break;
-    case '%': {
-      **str = '%';
-      (*str)++;
-      count = 1;
-    } break;
-  }
-  return count;
+    int count = 0;
+    printf("%c\n", info_for_include->specifier);
+    switch (info_for_include->specifier) {
+        case 'c': {
+            **str = (char)va_arg(args, int);
+            (*str)++;
+            count = 1;
+        } break;
+        case 'd': {
+            int arg = va_arg(args, int);
+            count = int_to_str(str, arg, 0);
+        } break;
+        case 'f': {
+            double arg = va_arg(args, double);
+            long long for_convert = 1;
+            for (int i = 0; i < info_for_include->precision; i++)
+                for_convert *= 10;
+            double scaled = arg * for_convert;
+            long long int_arg;
+            if (scaled >= 0) {
+                int_arg = (long long)(scaled + 0.5);
+            } else {
+                int_arg = (long long)(scaled - 0.5);
+            }
+            count = int_to_str(str, int_arg, info_for_include->precision);
+        } break;
+        case 'u': {
+            unsigned int arg = va_arg(args, unsigned int);
+            count = int_to_str(str, arg, 0);
+        } break;
+        case 's': {
+            count = 0;
+            char *arg = va_arg(args, char *);
+            if (info_for_include->precision == 0)
+                info_for_include->precision = 10000;
+            int i = 0;
+            while (arg[i] != '\0' && i < info_for_include->precision) {
+                **str = arg[i];
+                (*str)++;
+                i++;
+                count++;
+            }
+        } break;
+        case '%': {
+            **str = '%';
+            (*str)++;
+            count = 1;
+        } break;
+    }
+    return count;
 }
 
 int int_to_str(char **str, long long arg, int precision) {
-  int count = 0;
-  int i = 0;
-  int arr[100];
-  int is_negative = 0;
-  if (arg < 0) {
-    arg = -arg;
-    is_negative = 1;
-  }
-  do {
-    arr[i] = arg % 10;
-    arg /= 10;
-    i++;
-  } while (arg > 0);
-  if (is_negative) {
-    **str = '-';
-    (*str)++;
-    count++;
-  }
-  for (int j = i - 1; j >= 0; j--) {
-    if (precision == j + 1) {
-      **str = '.';
-      (*str)++;
-      count++;
+    int count = 0;
+    int i = 0;
+    int arr[100];
+    int is_negative = 0;
+    if (arg < 0) {
+        arg = -arg;
+        is_negative = 1;
     }
-    **str = arr[j] + 48;
-    (*str)++;
-    count++;
-  }
-  return count;
+    do {
+        arr[i] = arg % 10;
+        arg /= 10;
+        i++;
+    } while (arg > 0);
+    if (is_negative) {
+        **str = '-';
+        (*str)++;
+        count++;
+    }
+    for (int j = i - 1; j >= 0; j--) {
+        if (precision == j + 1) {
+            **str = '.';
+            (*str)++;
+            count++;
+        }
+        **str = arr[j] + 48;
+        (*str)++;
+        count++;
+    }
+    return count;
 }
 
 void parse_flags(const char **new_ptr, Format_info *format_info) {
-  while (**new_ptr == '-' || **new_ptr == '+' || **new_ptr == ' ') {
-    switch (**new_ptr) {
-      case '-': {
-        format_info->flags.minus = 1;
-        break;
-      }
-      case '+': {
-        format_info->flags.plus = 1;
-        break;
-      }
-      case ' ': {
-        format_info->flags.space_bar = 1;
-        break;
-      }
-      default:
-        break;
+    while (**new_ptr == '-' || **new_ptr == '+' || **new_ptr == ' ') {
+        switch (**new_ptr) {
+            case '-': {
+                format_info->flags.minus = 1;
+                break;
+            }
+            case '+': {
+                format_info->flags.plus = 1;
+                break;
+            }
+            case ' ': {
+                format_info->flags.space_bar = 1;
+                break;
+            }
+            default:
+                break;
+        }
+        (*new_ptr)++;
     }
-    (*new_ptr)++;
-  }
 }
 
 void parse_width(const char **new_ptr, Format_info *format_info) {
-  int width = 0;
-  while ('0' <= **new_ptr && **new_ptr <= '9') {
-    width = width * 10 + (int)(**new_ptr - '0');
-    (*new_ptr)++;
-  }
-  format_info->width = width;
+    int width = 0;
+    while ('0' <= **new_ptr && **new_ptr <= '9') {
+        width = width * 10 + (int)(**new_ptr - '0');
+        (*new_ptr)++;
+    }
+    format_info->width = width;
 }
 
 int parse_precision(const char **new_ptr, Format_info *format_info) {
-  int is_precision = 0;
-  if (**new_ptr == '.') {
-    (*new_ptr)++;
-    int precision = 0;
-    while ('0' <= **new_ptr && **new_ptr <= '9') {
-      precision = precision * 10 + (int)(**new_ptr - '0');
-      (*new_ptr)++;
+    int is_precision = 0;
+    if (**new_ptr == '.') {
+        (*new_ptr)++;
+        int precision = 0;
+        while ('0' <= **new_ptr && **new_ptr <= '9') {
+            precision = precision * 10 + (int)(**new_ptr - '0');
+            (*new_ptr)++;
+        }
+        format_info->precision = precision;
+        is_precision = 1;
     }
-    format_info->precision = precision;
-    is_precision = 1;
-  }
-  return is_precision;
+    return is_precision;
 }
 
 void parse_length(const char **new_ptr, Format_info *format_info) {
-  if (**new_ptr == 'h') {
-    format_info->length = 'h';
-    (*new_ptr)++;
-  } else if (**new_ptr == 'l') {
-    format_info->length = 'l';
-    (*new_ptr)++;
-  }
+    if (**new_ptr == 'h') {
+        format_info->length = 'h';
+        (*new_ptr)++;
+    } else if (**new_ptr == 'l') {
+        format_info->length = 'l';
+        (*new_ptr)++;
+    }
 }
 
 int parse_specifier(const char **new_ptr, Format_info *format_info) {
-  int flag = 1;
-  switch (**new_ptr) {
-    case 'c': {
-      format_info->specifier = 'c';
-      break;
+    int flag = 1;
+    switch (**new_ptr) {
+        case 'c': {
+            format_info->specifier = 'c';
+            break;
+        }
+        case 'd': {
+            format_info->specifier = 'd';
+            break;
+        }
+        case 'f': {
+            format_info->specifier = 'f';
+            break;
+        }
+        case 's': {
+            format_info->specifier = 's';
+            break;
+        }
+        case 'u': {
+            format_info->specifier = 'u';
+            break;
+        }
+        case '%': {
+            format_info->specifier = '%';
+            break;
+        }
+        default: {
+            flag = 0;
+            break;
+        }
     }
-    case 'd': {
-      format_info->specifier = 'd';
-      break;
+    if (flag) {
+        (*new_ptr)++;
     }
-    case 'f': {
-      format_info->specifier = 'f';
-      break;
-    }
-    case 's': {
-      format_info->specifier = 's';
-      break;
-    }
-    case 'u': {
-      format_info->specifier = 'u';
-      break;
-    }
-    case '%': {
-      format_info->specifier = '%';
-      break;
-    }
-    default: {
-      flag = 0;
-      break;
-    }
-  }
-  if (flag) {
-    (*new_ptr)++;
-  }
-  return flag;
+    return flag;
 }
 
 int just_copy(char **str, const char **format) {
-  int count = 0;
-  while (**format && **format != '%') {
-    **str = **format;
-    (*str)++;
-    (*format)++;
-    count++;
-  }
-  return count;
+    int count = 0;
+    while (**format && **format != '%') {
+        **str = **format;
+        (*str)++;
+        (*format)++;
+        count++;
+    }
+    return count;
 }
