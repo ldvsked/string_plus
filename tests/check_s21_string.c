@@ -70,20 +70,19 @@ START_TEST(test_s21_strncpy) {
 END_TEST
 
 START_TEST(test_s21_strncmp) {
-  printf("%d\n", s21_strncmp("Hello", "Hello", 5));
-  printf("%d\n=====\n", strncmp("Hello", "Hello", 5));
-
-  printf("%d\n", s21_strncmp("Hel", "Hello", 5));
-  printf("%d\n=====\n", strncmp("Hel", "Hello", 5));
-
-  printf("%d\n", s21_strncmp("abx", "bfls", 6));
-  printf("%d\n===\n", strncmp("abx", "bfls", 6));
-
-  printf("%d\n", s21_strncmp("mama", "mbma", 1));
-  printf("%d\n===\n", strncmp("mama", "mbma", 1));
-
-  printf("%d\n", s21_strncmp("mama", "mbma", 4));
-  printf("%d\n===\n", strncmp("mama", "mbma", 4));
+  ck_assert(s21_strncmp("Hello", "Hello", 5) == strncmp("Hello", "Hello", 5));
+  ck_assert_int_eq(s21_strncmp("Hel", "Hello", 5) > 0,
+                   strncmp("Hel", "Hello", 5) > 0);
+  ck_assert_int_eq(s21_strncmp("abx", "bfls", 6) > 0,
+                   strncmp("abx", "bfls", 6) > 0);
+  ck_assert_int_eq(s21_strncmp("mama", "mbma", 1) > 0,
+                   strncmp("mama", "mbma", 1) > 0);
+  ck_assert_int_eq(s21_strncmp("mama", "mbma", 4) > 0,
+                   strncmp("mama", "mbma", 4) > 0);
+  ck_assert(
+      s21_strncmp("Hello world\n\0", "Hello world\n\0",
+                  sizeof("Hello world\n\0")) ==
+      strncmp("Hello world\n\0", "Hello world\n\0", sizeof("Hello world\n\0")));
 }
 
 Suite* strlen_suite(void) {
