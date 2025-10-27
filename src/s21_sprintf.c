@@ -17,10 +17,9 @@ typedef struct {
     char specifier;
 } Format_info;
 
-int process_value(
-    char **str, Format_info *info_for_include,
-    va_list args);  // хер его знает на какое место эту функцию ставить в списке
-int int_to_str(char **str, long long arg, int precision);
+int process_value(char **str, Format_info *info_for_include,va_list args);  // хер его знает на какое место эту функцию ставить в списке
+int int_to_str(char **str, long long arg, int precision,int width,int is_int);
+int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int);
 
 // возращает количество записанных элементов
 int specifier_processing(char **str, const char **format, va_list args);
@@ -70,8 +69,7 @@ int specifier_processing(char **str, const char **format, va_list args) {
     int is_precision = 0;
     parse_flags(&new_ptr, &format_info);
     parse_width(&new_ptr, &format_info);
-    is_precision = parse_precision(
-        &new_ptr, &format_info);  // Изменил для точности для строки
+    is_precision = parse_precision(&new_ptr, &format_info);  // Изменил для точности для строки
     parse_length(&new_ptr, &format_info);
 
     int correct_specifier = parse_specifier(&new_ptr, &format_info);
@@ -99,13 +97,14 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
     printf("%c\n", info_for_include->specifier);
     switch (info_for_include->specifier) {
         case 'c': {
+            func_for_width(str,info_for_include->width,1,0,0,0);
             **str = (char)va_arg(args, int);
             (*str)++;
             count = 1;
         } break;
         case 'd': {
             int arg = va_arg(args, int);
-            count = int_to_str(str, arg, 0);
+            count = int_to_str(str, arg, 0,info_for_include->width,1);
         } break;
         case 'f': {
             double arg = va_arg(args, double);
@@ -119,19 +118,22 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
             } else {
                 int_arg = (long long)(scaled - 0.5);
             }
-            count = int_to_str(str, int_arg, info_for_include->precision);
+            count = int_to_str(str, int_arg, info_for_include->precision,info_for_include->width,0);
         } break;
         case 'u': {
             unsigned int arg = va_arg(args, unsigned int);
-            count = int_to_str(str, arg, 0);
+            count = int_to_str(str, arg, 0,info_for_include->width,1);
         } break;
         case 's': {
+            int size_str=0;
             count = 0;
             char *arg = va_arg(args, char *);
             if (info_for_include->precision == 0)
                 info_for_include->precision = 10000;
             int i = 0;
-            while (arg[i] != '\0' && i < info_for_include->precision) {
+            while (arg[size_str] != '\0' && size_str < info_for_include->precision)size_str++;
+            count = func_for_width(str,info_for_include->width,size_str,0,0,0);
+            while (i<size_str) {
                 **str = arg[i];
                 (*str)++;
                 i++;
@@ -147,11 +149,12 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
     return count;
 }
 
-int int_to_str(char **str, long long arg, int precision) {
+int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
     int count = 0;
     int i = 0;
     int arr[100];
     int is_negative = 0;
+
     if (arg < 0) {
         arg = -arg;
         is_negative = 1;
@@ -161,6 +164,13 @@ int int_to_str(char **str, long long arg, int precision) {
         arg /= 10;
         i++;
     } while (arg > 0);
+
+    if(is_int) {
+      count = func_for_width(str,precision,i,is_negative,0,is_int);
+      precision=0;
+    }
+    count += func_for_width(str,width,i,is_negative,precision,0);
+
     if (is_negative) {
         **str = '-';
         (*str)++;
@@ -177,6 +187,23 @@ int int_to_str(char **str, long long arg, int precision) {
         count++;
     }
     return count;
+}
+
+int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int){
+  int count=0;
+  int how_much_space=width-i;
+  if(is_negative) how_much_space--;
+  if(precision>0) how_much_space--;
+
+  for(int j=0;j<how_much_space;j++){
+        if(is_int)
+        **str = '0';
+        else
+        **str = ' ';
+        (*str)++;
+        count++;
+  }
+  return count;
 }
 
 void parse_flags(const char **new_ptr, Format_info *format_info) {

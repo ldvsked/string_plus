@@ -4,12 +4,12 @@
 int main(){
 
     char str[256];
-    //double f = 356.888006;
-    //unsigned int f = -300;
-    s21_sprintf(str,"Abcd %s ffrrrsss","ABCDEF");
-    printf("Abcd %s ffrrrsss\n","ABCDEF");
+    //double f = -356.888006;
+    int f = 300;
+    s21_sprintf(str,"Abcd |%.6d| ffrrrsss",f);
+    printf("Abcd |%.6d| ffrrrsss\n",f);
 
-    printf("  %s",str);
+    printf("%s",str);
 
     return 0;
 }
