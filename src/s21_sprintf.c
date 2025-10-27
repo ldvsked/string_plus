@@ -78,7 +78,7 @@ int specifier_processing(char **str, const char **format, va_list args) {
         //  когда не хватает аргументов надо -1 вернуть
         //  когда ошибка в кодировке например %ls нереально преобразовать в
         //  такое
-        if (format_info.specifier == 's' && !is_precision)
+        if (((format_info.specifier == 's'||format_info.specifier == 'd'||format_info.specifier == 'u') && !is_precision))
             format_info.precision = 0;
         count = process_value(str, &format_info, args);
         *format = new_ptr;
@@ -104,7 +104,7 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
         } break;
         case 'd': {
             int arg = va_arg(args, int);
-            count = int_to_str(str, arg, 0,info_for_include->width,1);
+            count = int_to_str(str, arg, info_for_include->precision,info_for_include->width,1);
         } break;
         case 'f': {
             double arg = va_arg(args, double);
@@ -122,7 +122,7 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
         } break;
         case 'u': {
             unsigned int arg = va_arg(args, unsigned int);
-            count = int_to_str(str, arg, 0,info_for_include->width,1);
+            count = int_to_str(str, arg, info_for_include->precision,info_for_include->width,1);
         } break;
         case 's': {
             int size_str=0;
@@ -152,6 +152,7 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
 int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
     int count = 0;
     int i = 0;
+    int reserve;
     int arr[100];
     int is_negative = 0;
 
@@ -164,18 +165,19 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
         arg /= 10;
         i++;
     } while (arg > 0);
-
     if(is_int) {
-      count = func_for_width(str,precision,i,is_negative,0,is_int);
-      precision=0;
-    }
-    count += func_for_width(str,width,i,is_negative,precision,0);
+      reserve = precision;
+      precision =0;
+      count = func_for_width(str,width,i+(reserve - i),is_negative,0,0);
+    }else count = func_for_width(str,width,i,is_negative,precision,0);
 
     if (is_negative) {
         **str = '-';
         (*str)++;
         count++;
     }
+    if(is_int) count+=func_for_width(str,reserve,i,0,0,is_int);
+
     for (int j = i - 1; j >= 0; j--) {
         if (precision == j + 1) {
             **str = '.';
