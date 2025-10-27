@@ -69,10 +69,28 @@ START_TEST(test_s21_strncpy) {
 }
 END_TEST
 
+START_TEST(test_s21_strncmp) {
+  printf("%d\n", s21_strncmp("Hello", "Hello", 5));
+  printf("%d\n=====\n", strncmp("Hello", "Hello", 5));
+
+  printf("%d\n", s21_strncmp("Hel", "Hello", 5));
+  printf("%d\n=====\n", strncmp("Hel", "Hello", 5));
+
+  printf("%d\n", s21_strncmp("abx", "bfls", 6));
+  printf("%d\n===\n", strncmp("abx", "bfls", 6));
+
+  printf("%d\n", s21_strncmp("mama", "mbma", 1));
+  printf("%d\n===\n", strncmp("mama", "mbma", 1));
+
+  printf("%d\n", s21_strncmp("mama", "mbma", 4));
+  printf("%d\n===\n", strncmp("mama", "mbma", 4));
+}
+
 Suite* strlen_suite(void) {
   Suite* s;
   TCase* tc_strlen;
   TCase* tc_strncpy;  // new test case
+  TCase* tc_strncmp;
 
   s = suite_create("s21_string");
 
@@ -84,6 +102,10 @@ Suite* strlen_suite(void) {
   tc_strncpy = tcase_create("strncpy");
   tcase_add_test(tc_strncpy, test_s21_strncpy);
   suite_add_tcase(s, tc_strncpy);
+
+  tc_strncmp = tcase_create("strncmp");
+  tcase_add_test(tc_strncmp, test_s21_strncmp);
+  suite_add_tcase(s, tc_strncmp);
 
   return s;
 }
