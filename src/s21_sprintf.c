@@ -175,6 +175,7 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
         arg /= 10;
         i++;
     } while (arg > 0);
+    //танцы с бубном
     if(is_int) {
       reserve = precision;//дальше для int работаем с reserve а не precision
       precision =0;//для того, чтобы после вставки ширины у нас не нарисовалась '.' для int
@@ -206,7 +207,7 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
 int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int){//обработка ширины и точности для int
   int count=0;
   int how_much_space=width-i;
-  
+
   if(is_negative) how_much_space--;
   if(precision>0) how_much_space--;
 
