@@ -22,12 +22,11 @@ int process_value(
     va_list args);  // хер его знает на какое место эти функцию ставить в списке
 int int_to_str(char **str, long long arg, int precision, int width, int is_int,
                Flag flags);
-int func_for_width(char **str, int width, int i, int is_negative, int precision,
-                   int is_int);
+int func_for_width(char **str, int width, int i, int is_negative);
 long long float_to_int(double arg, int precision);
 int s_to_str(char **str, int precision, char *arg, int width,
              int is_flag_minus);
-int for_flag_minus(char **str, int precision, int width, int is_int, int i,
+int for_flag_minus(char **str, int precision,int width, int is_int, int i,
                    int space, int is_negative, Flag flags);
 
 // возращает количество записанных элементов
@@ -104,12 +103,12 @@ int process_value(char **str, Format_info *info, va_list args) {
   switch (info->specifier) {
     case 'c': {
       if (!info->flags.minus)
-        count = func_for_width(str, info->width, 1, 0, 0, 0);
+        count += func_for_width(str, info->width, 1, 0);
       **str = (char)va_arg(args, int);
       (*str)++;
       count += 1;
       if (info->flags.minus)
-        count = func_for_width(str, info->width, 1, 0, 0, 0);
+        count += func_for_width(str, info->width, 1, 0);
     } break;
     case 'd': {
       long arg;
@@ -160,14 +159,14 @@ int s_to_str(char **str, int precision, char *arg, int width,
   if (precision == 0) precision = 10000;
   int i = 0;
   while (arg[size_str] != '\0' && size_str < precision) size_str++;
-  if (!is_flag_minus) count = func_for_width(str, width, size_str, 0, 0, 0);
+  if (!is_flag_minus) count += func_for_width(str, width, size_str, 0);
   while (i < size_str) {
     **str = arg[i];
     (*str)++;
     i++;
     count++;
   }
-  if (is_flag_minus) count += func_for_width(str, width, size_str, 0, 0, 0);
+  if (is_flag_minus) count += func_for_width(str, width, size_str, 0);
   return count;
 }
 
@@ -209,7 +208,7 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
       space = 0;  //обрабатываем когда точность int меньше чем сам int
   }
   if (!flags.minus)
-    for_flag_minus(str, precision, width, is_int, i, space, is_negative, flags);
+    count += for_flag_minus(str, precision, width, is_int, i, space, is_negative, flags);
   if (is_negative) {
     **str = '-';
     (*str)++;
@@ -219,12 +218,24 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     (*str)++;
     count++;
   }
-  if (is_int) count += func_for_width(str, reserve, i, 0, 0, is_int);
+  //if (is_int) count += func_for_width(str, reserve, i, 0, 0, is_int);
+  
+  if (is_int) {
+    // добавляем ведущие нули для точности
+    int zeros = space;
+ 
+    while (zeros-- > 0) {
+        **str = '0';
+        (*str)++;
+        count++;
+    }
+  }
+  
   for (int j = i - 1; j >= 0; j--) {
-    if (precision == j + 1) {
-      **str = '.';
-      (*str)++;
-      count++;
+    if (!is_int && j == precision - 1) {
+        **str = '.';
+        (*str)++;
+        count++;
     }
     **str = arr[j] + 48;
     (*str)++;
@@ -242,27 +253,28 @@ int for_flag_minus(char **str, int precision, int width, int is_int, int i,
   if (is_int) {
     count +=
         func_for_width(str, width, i + space,
-                       (is_negative + flags.plus + flags.space_bar) % 2, 0, 0);
-  } else
-    count += func_for_width(str, width, i,
-                            (is_negative + flags.plus + flags.space_bar) % 2,
-                            precision, 0);
+                       (is_negative + flags.plus + flags.space_bar) % 2);
+  } else {
+    int len = i + 1 + precision - precision;
+    if (is_negative || flags.plus || flags.space_bar)
+            len++; // знак
+    count += func_for_width(str, width, len,
+                            (is_negative + flags.plus + flags.space_bar) % 2);
+  }
   return count;
 }
 
-int func_for_width(char **str, int width, int i, int is_negative, int precision,
-                   int is_int) {  //обработка ширины и точности для int
+int func_for_width(char **str, int width, int i, int is_negative) {  //обработка ширины и точности для int
   int count = 0;
   int how_much_space = width - i;
 
   if (is_negative) how_much_space--;
-  if (precision > 0) how_much_space--;
+  //if (precision > 0) how_much_space--;
+
+    if (how_much_space < 0) how_much_space = 0;
 
   for (int j = 0; j < how_much_space; j++) {
-    if (is_int)
-      **str = '0';
-    else
-      **str = ' ';
+    **str = ' ';
     (*str)++;
     count++;
   }
