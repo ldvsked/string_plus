@@ -133,14 +133,45 @@ START_TEST(test_s21_strpbrk) {
   ck_assert_ptr_eq(s21_result, native_result);
 }
 
+START_TEST(test_s21_strrchr) {
+  const char* str = "Hello, world!";
+  char* s21_result;
+  char* native_result;
+
+  s21_result = s21_strrchr(str, 'o');
+  native_result = strrchr(str, 'o');
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strrchr(str, 'H');
+  native_result = strrchr(str, 'H');
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strrchr(str, 'z');
+  native_result = strrchr(str, 'z');
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strrchr(str, '\0');
+  native_result = strrchr(str, '\0');
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strrchr(str, 'l');
+  native_result = strrchr(str, 'l');
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strrchr(str, 'e');
+  native_result = strrchr(str, 'e');
+  ck_assert_ptr_eq(s21_result, native_result);
+}
+
 Suite* strlen_suite(void) {
   Suite* s;
   TCase* tc_strlen;
-  TCase* tc_strncpy;  // new test case
+  TCase* tc_strncpy;
   TCase* tc_strncmp;
   TCase* tc_strncat;
   TCase* tc_strchr;
   TCase* tc_strpbrk;
+  TCase* tc_strrchr;
 
   s = suite_create("s21_string");
 
@@ -148,7 +179,6 @@ Suite* strlen_suite(void) {
   tcase_add_test(tc_strlen, test_s21_strlen);
   suite_add_tcase(s, tc_strlen);
 
-  // new test case
   tc_strncpy = tcase_create("strncpy");
   tcase_add_test(tc_strncpy, test_s21_strncpy);
   suite_add_tcase(s, tc_strncpy);
@@ -168,6 +198,11 @@ Suite* strlen_suite(void) {
   tc_strpbrk = tcase_create("strpbrk");
   tcase_add_test(tc_strpbrk, test_s21_strpbrk);
   suite_add_tcase(s, tc_strpbrk);
+
+  tc_strrchr = tcase_create("strrchr");
+  tcase_add_test(tc_strrchr, test_s21_strrchr);
+  suite_add_tcase(s, tc_strrchr);
+
   return s;
 }
 
