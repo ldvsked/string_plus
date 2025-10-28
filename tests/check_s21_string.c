@@ -163,6 +163,32 @@ START_TEST(test_s21_strrchr) {
   ck_assert_ptr_eq(s21_result, native_result);
 }
 
+START_TEST(test_s21_strstr) {
+  const char* haystack = "Hello, world!";
+  const char* needle1 = "world";
+  const char* needle2 = "lo";
+  const char* needle3 = "xyz";
+  const char* needle4 = "";
+  char* s21_result;
+  char* native_result;
+
+  s21_result = s21_strstr(haystack, needle1);
+  native_result = strstr(haystack, needle1);
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strstr(haystack, needle2);
+  native_result = strstr(haystack, needle2);
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strstr(haystack, needle3);
+  native_result = strstr(haystack, needle3);
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  s21_result = s21_strstr(haystack, needle4);
+  native_result = strstr(haystack, needle4);
+  ck_assert_ptr_eq(s21_result, native_result);
+}
+
 Suite* strlen_suite(void) {
   Suite* s;
   TCase* tc_strlen;
@@ -172,6 +198,7 @@ Suite* strlen_suite(void) {
   TCase* tc_strchr;
   TCase* tc_strpbrk;
   TCase* tc_strrchr;
+  TCase* tc_strstr;
 
   s = suite_create("s21_string");
 
@@ -202,6 +229,10 @@ Suite* strlen_suite(void) {
   tc_strrchr = tcase_create("strrchr");
   tcase_add_test(tc_strrchr, test_s21_strrchr);
   suite_add_tcase(s, tc_strrchr);
+
+  tc_strstr = tcase_create("strstr");
+  tcase_add_test(tc_strstr, test_s21_strstr);
+  suite_add_tcase(s, tc_strstr);
 
   return s;
 }
