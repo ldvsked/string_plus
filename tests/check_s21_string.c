@@ -116,6 +116,23 @@ START_TEST(test_s21_strchr) {
   ck_assert_ptr_eq(s21_pos, native_pos);  // будет работать?
 }
 
+START_TEST(test_s21_strpbrk) {
+  const char* str1 = "Hello, world!";
+  const char* str2 = "abcde";
+  char* s21_result;
+  char* native_result;
+
+  s21_result = s21_strpbrk(str1, str2);
+  native_result = strpbrk(str1, str2);
+  ck_assert_ptr_eq(s21_result, native_result);
+
+  const char* str3 = "12345";
+  const char* str4 = "xyz";
+  s21_result = s21_strpbrk(str3, str4);
+  native_result = strpbrk(str3, str4);
+  ck_assert_ptr_eq(s21_result, native_result);
+}
+
 Suite* strlen_suite(void) {
   Suite* s;
   TCase* tc_strlen;
@@ -123,6 +140,7 @@ Suite* strlen_suite(void) {
   TCase* tc_strncmp;
   TCase* tc_strncat;
   TCase* tc_strchr;
+  TCase* tc_strpbrk;
 
   s = suite_create("s21_string");
 
@@ -140,13 +158,16 @@ Suite* strlen_suite(void) {
   suite_add_tcase(s, tc_strncmp);
 
   tc_strncat = tcase_create("strncat");
-  tcase_add_test(s, tc_strncat);
+  tcase_add_test(tc_strncat, test_s21_strncat);
   suite_add_tcase(s, tc_strncat);
 
   tc_strchr = tcase_create("strchr");
-  tcase_add_test(s, tc_strncat);
+  tcase_add_test(tc_strchr, test_s21_strchr);
   suite_add_tcase(s, tc_strchr);
 
+  tc_strpbrk = tcase_create("strpbrk");
+  tcase_add_test(tc_strpbrk, test_s21_strpbrk);
+  suite_add_tcase(s, tc_strpbrk);
   return s;
 }
 

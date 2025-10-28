@@ -16,7 +16,7 @@ char* s21_strncpy(char* dest, const char* src, s21_size_t n);
 // s21_size_t strcspn(const char *str1, const char *str2);
 // char *strerror(int errnum);
 s21_size_t s21_strlen(const char* str);
-// char *strpbrk(const char *str1, const char *str2);
+char* s21_strpbrk(const char* str1, const char* str2);
 // char *strrchr(const char *str, int c);
 // char *strstr(const char *haystack, const char *needle);
 // char *strtok(char *str, const char *delim);
