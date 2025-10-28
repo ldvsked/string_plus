@@ -37,7 +37,8 @@ START_TEST(test_s21_strncpy) {
   strncpy(native_dest1, data1, strlen(data1));
   s21_dest1[strlen(data1)] = '\0';
   native_dest1[strlen(data1)] = '\0';
-  ck_assert(strcmp(s21_dest1, native_dest1) == 0);
+  // ck_assert(strcmp(s21_dest1, native_dest1) == 0);
+  ck_assert_str_eq(s21_dest1, native_dest1);
 
   // n == dst помещается
   char s21_dest2[strlen(data1)];
@@ -46,7 +47,8 @@ START_TEST(test_s21_strncpy) {
   strncpy(native_dest2, data1, strlen(data1));
   s21_dest2[strlen(data1)] = '\0';
   native_dest2[strlen(data1)] = '\0';
-  ck_assert(strcmp(s21_dest2, native_dest2) == 0);
+  // ck_assert(strcmp(s21_dest2, native_dest2) == 0);
+  ck_assert_str_eq(s21_dest2, native_dest2);
 
   // n > dst - не влезает, копируем то что вмещается. пытаемся скопировать всю
   // строку
@@ -56,7 +58,8 @@ START_TEST(test_s21_strncpy) {
   strncpy(native_dest3, data1, strlen(data1));
   s21_dest3[strlen(data1)] = '\0';
   native_dest3[strlen(data1)] = '\0';
-  ck_assert(strcmp(s21_dest3, native_dest3) == 0);
+  // ck_assert(strcmp(s21_dest3, native_dest3) == 0);
+  ck_assert_str_eq(s21_dest3, native_dest3);
 
   // n < dst - все помещается. пытаемся скопировать больше длины строки
   char s21_dest4[20];
@@ -65,7 +68,8 @@ START_TEST(test_s21_strncpy) {
   strncpy(native_dest4, data1, 10);
   s21_dest4[strlen(data1)] = '\0';
   native_dest4[strlen(data1)] = '\0';
-  ck_assert(strcmp(s21_dest4, native_dest4) == 0);
+  // ck_assert(strcmp(s21_dest4, native_dest4) == 0);
+  ck_assert_str_eq(s21_dest4, native_dest4);
 }
 END_TEST
 
@@ -91,14 +95,25 @@ START_TEST(test_s21_strncat) {
   char native_buffer1[32] = "Test";
   s21_strncat(s21_buffer1, "123456", 2);
   strncat(native_buffer1, "123456", 2);
-  ck_assert(strcmp(s21_buffer1, native_buffer1) == 0);
+  // ck_assert(strcmp(s21_buffer1, native_buffer1) == 0);
+  ck_assert_str_eq(s21_buffer1, native_buffer1);
 
   // все поместится
   char s21_buffer2[32] = "Test";
   char native_buffer2[32] = "Test";
   s21_strncat(s21_buffer2, "123456", 10);
   strncat(native_buffer2, "123456", 10);
-  ck_assert(strcmp(s21_buffer2, native_buffer2) == 0);
+  // ck_assert(strcmp(s21_buffer2, native_buffer2) == 0);
+  ck_assert_str_eq(s21_buffer2, native_buffer2);
+}
+
+START_TEST(test_s21_strchr) {
+  const char* str = "Hello, world!";
+  char* s21_pos;
+  s21_pos = s21_strchr(str, 'o');
+  char* native_pos;
+  native_pos = strchr(str, 'o');
+  ck_assert_ptr_eq(s21_pos, native_pos);  // будет работать?
 }
 
 Suite* strlen_suite(void) {
@@ -107,6 +122,7 @@ Suite* strlen_suite(void) {
   TCase* tc_strncpy;  // new test case
   TCase* tc_strncmp;
   TCase* tc_strncat;
+  TCase* tc_strchr;
 
   s = suite_create("s21_string");
 
@@ -126,6 +142,11 @@ Suite* strlen_suite(void) {
   tc_strncat = tcase_create("strncat");
   tcase_add_test(s, tc_strncat);
   suite_add_tcase(s, tc_strncat);
+
+  tc_strchr = tcase_create("strchr");
+  tcase_add_test(s, tc_strncat);
+  suite_add_tcase(s, tc_strchr);
+
   return s;
 }
 

@@ -10,7 +10,7 @@ typedef unsigned long s21_size_t;
 // void *memcpy(void *dest, const void *src, size_t n);
 // void *memset(void *str, int c, size_t n);
 char* s21_strncat(char* dest, const char* src, s21_size_t n);
-// char *strchr(const char *str, int c);
+char* s21_strchr(const char* str, int c);
 int s21_strncmp(const char* str1, const char* str2, s21_size_t n);
 char* s21_strncpy(char* dest, const char* src, s21_size_t n);
 // s21_size_t strcspn(const char *str1, const char *str2);
