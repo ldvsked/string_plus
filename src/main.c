@@ -1,5 +1,7 @@
 #include"s21_string.h"
 #include<stdio.h>
+#include "s21_string.h"
+#include <stdio.h>
 
 int main(){
     char str[256];
