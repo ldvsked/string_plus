@@ -85,11 +85,28 @@ START_TEST(test_s21_strncmp) {
       strncmp("Hello world\n\0", "Hello world\n\0", strlen("Hello world\n\0")));
 }
 
+START_TEST(test_s21_strncat) {
+  // добавится только два символа
+  char s21_buffer1[32] = "Test";
+  char native_buffer1[32] = "Test";
+  s21_strncat(s21_buffer1, "123456", 2);
+  strncat(native_buffer1, "123456", 2);
+  ck_assert(strcmp(s21_buffer1, native_buffer1) == 0);
+
+  // все поместится
+  char s21_buffer2[32] = "Test";
+  char native_buffer2[32] = "Test";
+  s21_strncat(s21_buffer2, "123456", 10);
+  strncat(native_buffer2, "123456", 10);
+  ck_assert(strcmp(s21_buffer2, native_buffer2) == 0);
+}
+
 Suite* strlen_suite(void) {
   Suite* s;
   TCase* tc_strlen;
   TCase* tc_strncpy;  // new test case
   TCase* tc_strncmp;
+  TCase* tc_strncat;
 
   s = suite_create("s21_string");
 
@@ -106,6 +123,9 @@ Suite* strlen_suite(void) {
   tcase_add_test(tc_strncmp, test_s21_strncmp);
   suite_add_tcase(s, tc_strncmp);
 
+  tc_strncat = tcase_create("strncat");
+  tcase_add_test(s, tc_strncat);
+  suite_add_tcase(s, tc_strncat);
   return s;
 }
 
