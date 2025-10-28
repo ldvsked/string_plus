@@ -81,8 +81,8 @@ START_TEST(test_s21_strncmp) {
                    strncmp("mama", "mbma", 4) > 0);
   ck_assert(
       s21_strncmp("Hello world\n\0", "Hello world\n\0",
-                  sizeof("Hello world\n\0")) ==
-      strncmp("Hello world\n\0", "Hello world\n\0", sizeof("Hello world\n\0")));
+                  strlen("Hello world\n\0")) ==
+      strncmp("Hello world\n\0", "Hello world\n\0", strlen("Hello world\n\0")));
 }
 
 Suite* strlen_suite(void) {
