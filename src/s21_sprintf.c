@@ -16,10 +16,12 @@ typedef struct {
     int length;
     char specifier;
 } Format_info;
-
-int process_value(char **str, Format_info *info_for_include,va_list args);  // хер его знает на какое место эту функцию ставить в списке
+//МАРИЯ РАЗОБРАТЬСЯ!!!!!!!
+int process_value(char **str, Format_info *info,va_list args);  // хер его знает на какое место эти функцию ставить в списке
 int int_to_str(char **str, long long arg, int precision,int width,int is_int);
 int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int);
+long long float_to_int(double arg,int precision);
+int s_to_str(char**str,int precision,char* arg,int width);
 
 // возращает количество записанных элементов
 int specifier_processing(char **str, const char **format, va_list args);
@@ -92,53 +94,31 @@ int specifier_processing(char **str, const char **format, va_list args) {
     return count;
 }
 
-int process_value(char **str, Format_info *info_for_include, va_list args) {
+int process_value(char **str, Format_info *info, va_list args) {
     int count = 0;
-    printf("%c\n", info_for_include->specifier);
-    switch (info_for_include->specifier) {
+    switch (info->specifier) {
         case 'c': {
-            func_for_width(str,info_for_include->width,1,0,0,0);
+            func_for_width(str,info->width,1,0,0,0);
             **str = (char)va_arg(args, int);
             (*str)++;
             count = 1;
         } break;
         case 'd': {
             int arg = va_arg(args, int);
-            count = int_to_str(str, arg, info_for_include->precision,info_for_include->width,1);
+            count = int_to_str(str, arg, info->precision,info->width,1);
         } break;
         case 'f': {
             double arg = va_arg(args, double);
-            long long for_convert = 1;
-            for (int i = 0; i < info_for_include->precision; i++)
-                for_convert *= 10;
-            double scaled = arg * for_convert;
-            long long int_arg;
-            if (scaled >= 0) {
-                int_arg = (long long)(scaled + 0.5);
-            } else {
-                int_arg = (long long)(scaled - 0.5);
-            }
-            count = int_to_str(str, int_arg, info_for_include->precision,info_for_include->width,0);
+            long long int_arg = float_to_int(arg,info->precision);
+            count = int_to_str(str, int_arg, info->precision,info->width,0);
         } break;
         case 'u': {
             unsigned int arg = va_arg(args, unsigned int);
-            count = int_to_str(str, arg, info_for_include->precision,info_for_include->width,1);
+            count = int_to_str(str, arg, info->precision,info->width,1);
         } break;
         case 's': {
-            int size_str=0;
-            count = 0;
             char *arg = va_arg(args, char *);
-            if (info_for_include->precision == 0)
-                info_for_include->precision = 10000;
-            int i = 0;
-            while (arg[size_str] != '\0' && size_str < info_for_include->precision)size_str++;
-            count = func_for_width(str,info_for_include->width,size_str,0,0,0);
-            while (i<size_str) {
-                **str = arg[i];
-                (*str)++;
-                i++;
-                count++;
-            }
+            count = s_to_str(str,info->precision,arg,info->width);
         } break;
         case '%': {
             **str = '%';
@@ -149,10 +129,40 @@ int process_value(char **str, Format_info *info_for_include, va_list args) {
     return count;
 }
 
+int s_to_str(char**str,int precision,char* arg,int width){
+    int size_str=0;
+    int count = 0;
+    if (precision == 0) precision = 10000;
+    int i = 0;
+    while (arg[size_str] != '\0' && size_str < precision)size_str++;
+    count = func_for_width(str,width,size_str,0,0,0);
+    while (i<size_str) {
+        **str = arg[i];
+        (*str)++;
+        i++;
+        count++;
+    }
+    return count;
+}
+
+long long float_to_int(double arg,int precision){
+    long long for_convert = 1;
+    for (int i = 0; i < precision; i++)
+        for_convert *= 10;
+    double scaled = arg * for_convert;
+    long long int_arg;
+    if (scaled >= 0) {
+        int_arg = (long long)(scaled + 0.5);
+    } else {
+        int_arg = (long long)(scaled - 0.5);
+    }
+    return int_arg;
+}
+
 int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
     int count = 0;
     int i = 0;
-    int reserve;
+    int reserve;// резервная precision для int
     int arr[100];
     int is_negative = 0;
 
@@ -166,11 +176,11 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
         i++;
     } while (arg > 0);
     if(is_int) {
-      reserve = precision;
-      precision =0;
+      reserve = precision;//дальше для int работаем с reserve а не precision
+      precision =0;//для того, чтобы после вставки ширины у нас не нарисовалась '.' для int
       int space= reserve - i;
-      if((reserve - i)<0) space =0;
-      count = func_for_width(str,width,i+space,is_negative,0,0);
+      if(space<0) space =0;//обрабатываем когда точность int меньше чем сам int 
+      count = func_for_width(str,width,i+space,is_negative,0,0);//сначала пробелы для ширины
     }else count = func_for_width(str,width,i,is_negative,precision,0);
 
     if (is_negative) {
@@ -178,7 +188,7 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
         (*str)++;
         count++;
     }
-    if(is_int) count+=func_for_width(str,reserve,i,0,0,is_int);
+    if(is_int) count+=func_for_width(str,reserve,i,0,0,is_int);//вставка нулей, если точность больше int 
 
     for (int j = i - 1; j >= 0; j--) {
         if (precision == j + 1) {
@@ -193,9 +203,10 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
     return count;
 }
 
-int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int){
+int func_for_width(char** str, int width, int i,int is_negative,int precision,int is_int){//обработка ширины и точности для int
   int count=0;
   int how_much_space=width-i;
+  
   if(is_negative) how_much_space--;
   if(precision>0) how_much_space--;
 
