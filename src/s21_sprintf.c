@@ -96,7 +96,7 @@ int specifier_processing(char **str, const char **format, va_list args) {
 
 int process_value(char **str, Format_info *info_for_include, va_list args) {
     int count = 0;
-    printf("%c\n", info_for_include->specifier);
+    //git printf("%c\n", info_for_include->specifier);
     switch (info_for_include->specifier) {
         case 'c': {
             **str = (char)va_arg(args, int);
