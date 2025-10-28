@@ -168,7 +168,9 @@ int int_to_str(char **str, long long arg, int precision,int width,int is_int) {
     if(is_int) {
       reserve = precision;
       precision =0;
-      count = func_for_width(str,width,i+(reserve - i),is_negative,0,0);
+      int space= reserve - i;
+      if((reserve - i)<0) space =0;
+      count = func_for_width(str,width,i+space,is_negative,0,0);
     }else count = func_for_width(str,width,i,is_negative,precision,0);
 
     if (is_negative) {
