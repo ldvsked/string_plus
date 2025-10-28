@@ -13,7 +13,7 @@ typedef struct {
     Flag flags;
     int width;
     int precision;
-    int length;
+    char length;
     char specifier;
 } Format_info;
 //МАРИЯ РАЗОБРАТЬСЯ!!!!!!!
@@ -104,16 +104,22 @@ int process_value(char **str, Format_info *info, va_list args) {
             count = 1;
         } break;
         case 'd': {
-            int arg = va_arg(args, int);
+            long arg;
+            if(info->length=='l') arg=va_arg(args,long);
+            else if (info->length=='s') arg=va_arg(args,short);
+            else arg=va_arg(args,int);
             count = int_to_str(str, arg, info->precision,info->width,1);
         } break;
         case 'f': {
-            double arg = va_arg(args, double);
+            double arg = va_arg(args, double);//Разница %f и %lf в основном для scanf, а в printf они эквивалентны
             long long int_arg = float_to_int(arg,info->precision);
             count = int_to_str(str, int_arg, info->precision,info->width,0);
         } break;
         case 'u': {
-            unsigned int arg = va_arg(args, unsigned int);
+            unsigned long arg;
+            if(info->length=='l') arg=va_arg(args,unsigned long);
+            else if (info->length=='s') arg=va_arg(args,unsigned short);
+            else arg=va_arg(args,unsigned int);
             count = int_to_str(str, arg, info->precision,info->width,1);
         } break;
         case 's': {
