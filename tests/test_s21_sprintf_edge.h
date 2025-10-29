@@ -3,6 +3,6 @@
 
 #include <check.h>
 
-Suite *s21_sprintf_edge_negative_suite(void);
+Suite *s21_sprintf_edge_suite(void);
 
 #endif

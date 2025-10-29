@@ -7,8 +7,8 @@ all: test
 test: s21_string.a build_test
 	./test
 
-build_test : ../tests/test_s21_sprintf.c ../tests/test_s21_sprintf_edge_negative.c
-	$(CC) $(CFLAGS) ../tests/test_s21_sprintf_edge_negative.c ../tests/test_s21_sprintf.c s21_string.a -o test $(ADD)
+build_test : ../tests/test_s21_sprintf.c ../tests/test_s21_sprintf_edge.c
+	$(CC) $(CFLAGS) ../tests/test_s21_sprintf_edge.c ../tests/test_s21_sprintf.c s21_string.a -o test $(ADD)
 
 s21_sprintf.o: s21_sprintf.c s21_string.h
 	$(CC) $(CFLAGS) -c s21_sprintf.c -o s21_sprintf.o

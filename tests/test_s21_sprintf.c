@@ -1,7 +1,7 @@
 #include<check.h>
 #include<stdio.h>
 #include"../src/s21_string.h"
-#include"test_s21_sprintf_edge_negative.h"
+#include"test_s21_sprintf_edge.h"
 
 
 START_TEST(test_s21_sprintf_no_arguments) {
@@ -495,7 +495,7 @@ Suite *s21_sptintf_suite(void){
     tcase_add_test(tc, test_s21_sprintf_width);
     tcase_add_test(tc, test_s21_sprintf_width_less);
 
-     tcase_add_test(tc, test_s21_sprintf_width_string);
+    tcase_add_test(tc, test_s21_sprintf_width_string);
     tcase_add_test(tc, test_s21_sprintf_width_char);
     tcase_add_test(tc, test_s21_sprintf_precision_string);
     tcase_add_test(tc, test_s21_sprintf_precision_float);
@@ -532,7 +532,7 @@ Suite *s21_sptintf_suite(void){
 int main(){
 
     Suite *s = s21_sptintf_suite();
-    Suite* s_edge = s21_sprintf_edge_negative_suite();
+    Suite* s_edge = s21_sprintf_edge_suite();
 
     SRunner *runner = srunner_create(s);
     srunner_add_suite(runner, s_edge);
