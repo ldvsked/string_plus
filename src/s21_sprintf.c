@@ -16,7 +16,7 @@ typedef struct {
   char length;
   char specifier;
 } Format_info;
-//МАРИЯ РАЗОБРАТЬСЯ!!!!!!!
+// МАРИЯ РАЗОБРАТЬСЯ!!!!!!!
 int process_value(
     char **str, Format_info *info,
     va_list args);  // хер его знает на какое место эти функцию ставить в списке
@@ -26,8 +26,10 @@ int func_for_width(char **str, int width, int i, int is_negative);
 long long float_to_int(double arg, int precision);
 int s_to_str(char **str, int precision, char *arg, int width,
              int is_flag_minus);
-int for_flag_minus(char **str, int width, int is_int, int i,
-                   int space, int is_negative, Flag flags);
+int for_flag_minus(char **str, int width, int is_int, int i, int space,
+                   int is_negative, Flag flags);
+int process_digits(char **str, int *arr, int i, int precision, int is_int,
+                   int space);
 
 // возращает количество записанных элементов
 int specifier_processing(char **str, const char **format, va_list args);
@@ -103,13 +105,11 @@ int process_value(char **str, Format_info *info, va_list args) {
   int count = 0;
   switch (info->specifier) {
     case 'c': {
-      if (!info->flags.minus)
-        count += func_for_width(str, info->width, 1, 0);
+      if (!info->flags.minus) count += func_for_width(str, info->width, 1, 0);
       **str = (char)va_arg(args, int);
       (*str)++;
       count += 1;
-      if (info->flags.minus)
-        count += func_for_width(str, info->width, 1, 0);
+      if (info->flags.minus) count += func_for_width(str, info->width, 1, 0);
     } break;
     case 'd': {
       long arg;
@@ -185,7 +185,7 @@ long long float_to_int(double arg, int precision) {
 }
 
 int int_to_str(char **str, long long arg, int precision, int width, int is_int,
-               Flag flags) {  //тут Бога нет...
+               Flag flags) {  // тут Бога нет...
   int count = 0;
   int i = 0;
   int space;
@@ -201,12 +201,12 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     arg /= 10;
     i++;
   } while (arg > 0);
-  if (is_int) {  //танцы с бубном
+  if (is_int) {  // танцы с бубном
     reserve = precision;
     precision = 0;
     space = reserve - i;
     if (space < 0)
-      space = 0;  //обрабатываем когда точность int меньше чем сам int
+      space = 0;  // обрабатываем когда точность int меньше чем сам int
   }
   if (!flags.minus)
     count += for_flag_minus(str, width, is_int, i, space, is_negative, flags);
@@ -219,50 +219,57 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     (*str)++;
     count++;
   }
-  //if (is_int) count += func_for_width(str, reserve, i, 0, 0, is_int);
-  
+
+  count += process_digits(str, arr, i, precision, is_int, space);
+
+  if (flags.minus && width > precision)  // обратные танцы с бубном
+    count += for_flag_minus(str, width, is_int, i, space, is_negative, flags);
+  return count;
+}
+
+int process_digits(char **str, int *arr, int i, int precision, int is_int,
+                   int space) {
+  int count = 0;
+
   if (is_int) {
     // добавляем ведущие нули для точности
     int zeros = space;
- 
     while (zeros-- > 0) {
-        **str = '0';
-        (*str)++;
-        count++;
+      **str = '0';
+      (*str)++;
+      count++;
     }
   }
-  
+
   for (int j = i - 1; j >= 0; j--) {
     if (!is_int && j == precision - 1) {
-        **str = '.';
-        (*str)++;
-        count++;
+      **str = '.';
+      (*str)++;
+      count++;
     }
     **str = arr[j] + 48;
     (*str)++;
     count++;
   }
-  if (flags.minus && width > precision)  //обратные танцы с бубном
-    count += for_flag_minus(str, width, is_int, i, space,
-                            is_negative, flags);
+
   return count;
 }
 
-int for_flag_minus(char **str, int width, int is_int, int i,
-                   int space, int is_negative, Flag flags) {
+int for_flag_minus(char **str, int width, int is_int, int i, int space,
+                   int is_negative, Flag flags) {
   int count = 0;
   if (is_int) {
     int sign_length = 0;
     if (is_negative) {
-        sign_length = 1; // только минус
+      sign_length = 1;  // только минус
     } else if (flags.plus || flags.space_bar) {
-        sign_length = 1; // плюс или пробел
+      sign_length = 1;  // плюс или пробел
     }
     count += func_for_width(str, width, i + space + sign_length, 0);
   } else {
-    int len = i; // базовая длина числа
-    if (!is_int) len++; // добавляем точку для float
-    if (is_negative || flags.plus || flags.space_bar) len++; // знак
+    int len = i;         // базовая длина числа
+    if (!is_int) len++;  // добавляем точку для float
+    if (is_negative || flags.plus || flags.space_bar) len++;  // знак
 
     count += func_for_width(str, width, len,
                             (is_negative + flags.plus + flags.space_bar) % 2);
@@ -270,14 +277,15 @@ int for_flag_minus(char **str, int width, int is_int, int i,
   return count;
 }
 
-int func_for_width(char **str, int width, int i, int is_negative) {  //обработка ширины и точности для int
+int func_for_width(char **str, int width, int i,
+                   int is_negative) {  // обработка ширины и точности для int
   int count = 0;
   int how_much_space = width - i;
 
   if (is_negative) how_much_space--;
-  //if (precision > 0) how_much_space--;
+  // if (precision > 0) how_much_space--;
 
-    if (how_much_space < 0) how_much_space = 0;
+  if (how_much_space < 0) how_much_space = 0;
 
   for (int j = 0; j < how_much_space; j++) {
     **str = ' ';
