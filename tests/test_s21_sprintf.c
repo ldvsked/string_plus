@@ -1,6 +1,7 @@
 #include<check.h>
 #include<stdio.h>
 #include"../src/s21_string.h"
+#include"test_s21_sprintf_edge_negative.h"
 
 
 START_TEST(test_s21_sprintf_no_arguments) {
@@ -531,7 +532,10 @@ Suite *s21_sptintf_suite(void){
 int main(){
 
     Suite *s = s21_sptintf_suite();
+    Suite* s_edge = s21_sprintf_edge_negative_suite();
+
     SRunner *runner = srunner_create(s);
+    srunner_add_suite(runner, s_edge);
 
     srunner_run_all(runner, CK_NORMAL);
     int failed = srunner_ntests_failed(runner);

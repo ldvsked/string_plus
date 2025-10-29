@@ -26,7 +26,7 @@ int func_for_width(char **str, int width, int i, int is_negative);
 long long float_to_int(double arg, int precision);
 int s_to_str(char **str, int precision, char *arg, int width,
              int is_flag_minus);
-int for_flag_minus(char **str, int precision,int width, int is_int, int i,
+int for_flag_minus(char **str, int width, int is_int, int i,
                    int space, int is_negative, Flag flags);
 
 // возращает количество записанных элементов
@@ -209,7 +209,7 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
       space = 0;  //обрабатываем когда точность int меньше чем сам int
   }
   if (!flags.minus)
-    count += for_flag_minus(str, precision, width, is_int, i, space, is_negative, flags);
+    count += for_flag_minus(str, width, is_int, i, space, is_negative, flags);
   if (is_negative) {
     **str = '-';
     (*str)++;
@@ -243,12 +243,12 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     count++;
   }
   if (flags.minus && width > precision)  //обратные танцы с бубном
-    count += for_flag_minus(str, precision, width, is_int, i, space,
+    count += for_flag_minus(str, width, is_int, i, space,
                             is_negative, flags);
   return count;
 }
 
-int for_flag_minus(char **str, int precision, int width, int is_int, int i,
+int for_flag_minus(char **str, int width, int is_int, int i,
                    int space, int is_negative, Flag flags) {
   int count = 0;
   if (is_int) {
@@ -260,7 +260,7 @@ int for_flag_minus(char **str, int precision, int width, int is_int, int i,
     }
     count += func_for_width(str, width, i + space + sign_length, 0);
   } else {
-    int len = i + precision - precision; // базовая длина числа
+    int len = i; // базовая длина числа
     if (!is_int) len++; // добавляем точку для float
     if (is_negative || flags.plus || flags.space_bar) len++; // знак
 
