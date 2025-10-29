@@ -37,6 +37,7 @@ int parse_precision(const char **new_ptr, Format_info *format_info);
 void parse_length(const char **new_ptr, Format_info *format_info);
 int parse_specifier(const char **new_ptr, Format_info *format_info);
 int just_copy(char **str, const char **format);
+int s21_sprintf(char *str, const char *format, ...);
 
 int s21_sprintf(char *str, const char *format, ...) {
   va_list args;
@@ -241,7 +242,7 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     (*str)++;
     count++;
   }
-  if (flags.minus)  //обратные танцы с бубном
+  if (flags.minus && width > precision)  //обратные танцы с бубном
     count += for_flag_minus(str, precision, width, is_int, i, space,
                             is_negative, flags);
   return count;
@@ -251,13 +252,18 @@ int for_flag_minus(char **str, int precision, int width, int is_int, int i,
                    int space, int is_negative, Flag flags) {
   int count = 0;
   if (is_int) {
-    count +=
-        func_for_width(str, width, i + space,
-                       (is_negative + flags.plus + flags.space_bar) % 2);
+    int sign_length = 0;
+    if (is_negative) {
+        sign_length = 1; // только минус
+    } else if (flags.plus || flags.space_bar) {
+        sign_length = 1; // плюс или пробел
+    }
+    count += func_for_width(str, width, i + space + sign_length, 0);
   } else {
-    int len = i + 1 + precision - precision;
-    if (is_negative || flags.plus || flags.space_bar)
-            len++; // знак
+    int len = i + precision - precision; // базовая длина числа
+    if (!is_int) len++; // добавляем точку для float
+    if (is_negative || flags.plus || flags.space_bar) len++; // знак
+
     count += func_for_width(str, width, len,
                             (is_negative + flags.plus + flags.space_bar) % 2);
   }

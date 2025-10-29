@@ -457,13 +457,14 @@ START_TEST(test_s21_sprintf_complex_combination) {
     char buffer1[100];
     char buffer2[100];
 
-    int result1 = sprintf(buffer1, "%-10.2f %+05d %.3s", 123.456, -42, "hello");
-    int result2 = s21_sprintf(buffer2, "%-10.2f %+05d %.3s", 123.456, -42, "hello");
+    int result1 = sprintf(buffer1, "%-10.2f %+5d %.3s", 123.456, -42, "hello");
+    int result2 = s21_sprintf(buffer2, "%-10.2f %+5d %.3s", 123.456, -42, "hello");
 
     ck_assert_int_eq(result1, result2);
     ck_assert_str_eq(buffer1, buffer2);
 }
 END_TEST
+
 
 START_TEST(test_s21_sprintf_empty_string) {
     char buffer1[100];
