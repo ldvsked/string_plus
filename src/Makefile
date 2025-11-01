@@ -1,24 +1,14 @@
-all: s21_string.a test
+all: s21_string.a
 
 clean:
 	rm *.o *.a $(TEST_EXECUTABLE)
 
-test:
-	cd ../tests && make test
 
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)
 GCOV_OBJS = $(SRCS:.c=_gcov.o)
 TEST_DIR = ../tests
 REPORT_DIR = report
-
-all:
-	s21_string.a
-
-clean:
-	rm -f *.o *.a *.out *.pch
-test:
-	cd $(TEST_DIR) && $(MAKE) test
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror
@@ -56,6 +46,6 @@ gcov_report: clean s21_string_gcov.a
 	open $(REPORT_DIR)/index.html
 
 lint:
-	clang-format -i *.c *.h ../tests/*.c
+	clang-format-18 -i *.c *.h ../tests/*.c
 
 .PHONY: test gcov_report clean lint

@@ -1,16 +1,18 @@
 #include "s21_string.h"
 
-char* s21_strrchr(const char* str, int c) {
-  const char* last = NULL;  // replace with custom s21_NULL
+char *s21_strrchr(const char *str, int c) {
+  char *result = NULL;
+
   while (*str != '\0') {
     if (*str == c) {
-      last = str;
+      result = (char *)str;
     }
     str++;
   }
+
   if (c == '\0') {
-    return (char*)str;  // use flag
+    result = (char *)str;
   }
 
-  return (char*)last;  // use flag
+  return result;
 }

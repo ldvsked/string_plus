@@ -1,6 +1,6 @@
 #include "s21_string.h"
 
-int s21_strncmp(const char* str1, const char* str2, s21_size_t n) {
+int s21_strncmp(const char *str1, const char *str2, s21_size_t n) {
   s21_size_t length = 0;
   int result = 0;
   while ((*(str1 + length) != '\0' || *(str2 + length) != '\0') &&

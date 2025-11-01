@@ -1,15 +1,20 @@
 #include "s21_string.h"
 
-char* s21_strpbrk(const char* str1, const char* str2) {
-  while (*str1 != '\0') {
-    const char* s = str2;
-    while (*s != '\0') {
+char *s21_strpbrk(const char *str1, const char *str2) {
+  char *result = NULL;
+
+  while (*str1 != '\0' && result == NULL) {
+    const char *s = str2;
+    while (*s != '\0' && result == NULL) {
       if (*str1 == *s) {
-        return (char*)str1;  // use flag
+        result = (char *)str1;
       }
       s++;
     }
-    str1++;
+    if (result == NULL) {
+      str1++;
+    }
   }
-  return NULL;  // use flag && replace with custom s21_NULL
+
+  return result;
 }

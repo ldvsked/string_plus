@@ -50,10 +50,8 @@ START_TEST(test_s21_strncpy) {
   // ck_assert(strcmp(s21_dest2, native_dest2) == 0);
   ck_assert_str_eq(s21_dest2, native_dest2);
 
-  // n > dst - не влезает, копируем то что вмещается. пытаемся скопировать всю
-  // строку
-  char s21_dest3[2];
-  char native_dest3[2];
+  char s21_dest3[20];
+  char native_dest3[20];
   s21_strncpy(s21_dest3, data1, strlen(data1));
   strncpy(native_dest3, data1, strlen(data1));
   s21_dest3[strlen(data1)] = '\0';
@@ -108,40 +106,40 @@ START_TEST(test_s21_strncat) {
 }
 
 START_TEST(test_strchr_found_first) {
-  const char* str = "Hello, world!";
+  const char *str = "Hello, world!";
 
-  char* result1 = s21_strchr(str, 'H');
-  char* result2 = strchr(str, 'H');
+  char *result1 = s21_strchr(str, 'H');
+  char *result2 = strchr(str, 'H');
 
   ck_assert_ptr_eq(result1, result2);
 }
 END_TEST
 
 START_TEST(test_strchr_found_middle) {
-  const char* str = "Hello, world!";
+  const char *str = "Hello, world!";
 
-  char* result1 = s21_strchr(str, 'o');
-  char* result2 = strchr(str, 'o');
+  char *result1 = s21_strchr(str, 'o');
+  char *result2 = strchr(str, 'o');
 
   ck_assert_ptr_eq(result1, result2);
 }
 END_TEST
 
 START_TEST(test_strchr_found_last) {
-  const char* str = "Hello, world!";
+  const char *str = "Hello, world!";
 
-  char* result1 = s21_strchr(str, '!');
-  char* result2 = strchr(str, '!');
+  char *result1 = s21_strchr(str, '!');
+  char *result2 = strchr(str, '!');
 
   ck_assert_ptr_eq(result1, result2);
 }
 END_TEST
 
 START_TEST(test_strchr_not_found) {
-  const char* str = "Hello, world!";
+  const char *str = "Hello, world!";
 
-  char* result1 = s21_strchr(str, 'z');
-  char* result2 = strchr(str, 'z');
+  char *result1 = s21_strchr(str, 'z');
+  char *result2 = strchr(str, 'z');
 
   ck_assert_ptr_eq(result1, result2);
   ck_assert_ptr_null(result1);
@@ -149,10 +147,10 @@ START_TEST(test_strchr_not_found) {
 END_TEST
 
 START_TEST(test_strchr_null_terminator) {
-  const char* str = "Hello";
+  const char *str = "Hello";
 
-  char* result1 = s21_strchr(str, '\0');
-  char* result2 = strchr(str, '\0');
+  char *result1 = s21_strchr(str, '\0');
+  char *result2 = strchr(str, '\0');
 
   ck_assert_ptr_eq(result1, result2);
   ck_assert_ptr_nonnull(result1);
@@ -160,10 +158,10 @@ START_TEST(test_strchr_null_terminator) {
 END_TEST
 
 START_TEST(test_strchr_empty_string) {
-  const char* str = "";
+  const char *str = "";
 
-  char* result1 = s21_strchr(str, 'a');
-  char* result2 = strchr(str, 'a');
+  char *result1 = s21_strchr(str, 'a');
+  char *result2 = strchr(str, 'a');
 
   ck_assert_ptr_eq(result1, result2);
   ck_assert_ptr_null(result1);
@@ -171,26 +169,26 @@ START_TEST(test_strchr_empty_string) {
 END_TEST
 
 START_TEST(test_s21_strpbrk) {
-  const char* str1 = "Hello, world!";
-  const char* str2 = "abcde";
-  char* s21_result;
-  char* native_result;
+  const char *str1 = "Hello, world!";
+  const char *str2 = "abcde";
+  char *s21_result;
+  char *native_result;
 
   s21_result = s21_strpbrk(str1, str2);
   native_result = strpbrk(str1, str2);
   ck_assert_ptr_eq(s21_result, native_result);
 
-  const char* str3 = "12345";
-  const char* str4 = "xyz";
+  const char *str3 = "12345";
+  const char *str4 = "xyz";
   s21_result = s21_strpbrk(str3, str4);
   native_result = strpbrk(str3, str4);
   ck_assert_ptr_eq(s21_result, native_result);
 }
 
 START_TEST(test_s21_strrchr) {
-  const char* str = "Hello, world!";
-  char* s21_result;
-  char* native_result;
+  const char *str = "Hello, world!";
+  char *s21_result;
+  char *native_result;
 
   s21_result = s21_strrchr(str, 'o');
   native_result = strrchr(str, 'o');
@@ -218,13 +216,13 @@ START_TEST(test_s21_strrchr) {
 }
 
 START_TEST(test_s21_strstr) {
-  const char* haystack = "Hello, world!";
-  const char* needle1 = "world";
-  const char* needle2 = "lo";
-  const char* needle3 = "xyz";
-  const char* needle4 = "";
-  char* s21_result;
-  char* native_result;
+  const char *haystack = "Hello, world!";
+  const char *needle1 = "world";
+  const char *needle2 = "lo";
+  const char *needle3 = "xyz";
+  const char *needle4 = "";
+  char *s21_result;
+  char *native_result;
 
   s21_result = s21_strstr(haystack, needle1);
   native_result = strstr(haystack, needle1);
@@ -243,69 +241,801 @@ START_TEST(test_s21_strstr) {
   ck_assert_ptr_eq(s21_result, native_result);
 }
 
-Suite* strlen_suite(void) {
-  Suite* s;
-  TCase* tc_strlen;
-  TCase* tc_strncpy;
-  TCase* tc_strncmp;
-  TCase* tc_strncat;
-  TCase* tc_strchr;
-  TCase* tc_strpbrk;
-  TCase* tc_strrchr;
-  TCase* tc_strstr;
+START_TEST(test_strtok_basic) {
+  char str1[] = "Hello,world!test";
+  char str2[] = "Hello,world!test";
 
-  s = suite_create("s21_string");
+  char *token1 = s21_strtok(str1, ",!");
+  char *token2 = strtok(str2, ",!");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strlen = tcase_create("strlen");
-  tcase_add_test(tc_strlen, test_s21_strlen);
-  suite_add_tcase(s, tc_strlen);
+  token1 = s21_strtok(s21_NULL, ",!");
+  token2 = strtok(NULL, ",!");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strncpy = tcase_create("strncpy");
-  tcase_add_test(tc_strncpy, test_s21_strncpy);
-  suite_add_tcase(s, tc_strncpy);
+  token1 = s21_strtok(s21_NULL, ",!");
+  token2 = strtok(NULL, ",!");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strncmp = tcase_create("strncmp");
-  tcase_add_test(tc_strncmp, test_s21_strncmp);
-  suite_add_tcase(s, tc_strncmp);
+  token1 = s21_strtok(s21_NULL, ",!");
+  token2 = strtok(NULL, ",!");
+  ck_assert_ptr_eq(token1, token2);
+}
+END_TEST
 
-  tc_strncat = tcase_create("strncat");
-  tcase_add_test(tc_strncat, test_s21_strncat);
-  suite_add_tcase(s, tc_strncat);
+START_TEST(test_strtok_multiple_delimiters) {
+  char str1[] = "  apple  banana  cherry  ";
+  char str2[] = "  apple  banana  cherry  ";
 
-  tc_strchr = tcase_create("strchr");
-  tcase_add_test(tc_strchr, test_strchr_found_first);
-  tcase_add_test(tc_strchr, test_strchr_found_middle);
-  tcase_add_test(tc_strchr, test_strchr_found_last);
-  tcase_add_test(tc_strchr, test_strchr_not_found);
-  tcase_add_test(tc_strchr, test_strchr_null_terminator);
-  tcase_add_test(tc_strchr, test_strchr_empty_string);
-  tcase_add_test(tc_strchr, test_strchr_found_first);
-  suite_add_tcase(s, tc_strchr);
+  char *token1 = s21_strtok(str1, " ");
+  char *token2 = strtok(str2, " ");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strpbrk = tcase_create("strpbrk");
-  tcase_add_test(tc_strpbrk, test_s21_strpbrk);
-  suite_add_tcase(s, tc_strpbrk);
+  token1 = s21_strtok(s21_NULL, " ");
+  token2 = strtok(NULL, " ");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strrchr = tcase_create("strrchr");
-  tcase_add_test(tc_strrchr, test_s21_strrchr);
-  suite_add_tcase(s, tc_strrchr);
+  token1 = s21_strtok(s21_NULL, " ");
+  token2 = strtok(NULL, " ");
+  ck_assert_str_eq(token1, token2);
 
-  tc_strstr = tcase_create("strstr");
-  tcase_add_test(tc_strstr, test_s21_strstr);
-  suite_add_tcase(s, tc_strstr);
+  token1 = s21_strtok(s21_NULL, " ");
+  token2 = strtok(NULL, " ");
+  ck_assert_ptr_eq(token1, token2);
+}
+END_TEST
+
+START_TEST(test_strtok_various_delimiters) {
+  char str1[] = "one:two;three,four.five";
+  char str2[] = "one:two;three,four.five";
+
+  char *token1 = s21_strtok(str1, ":;,.");
+  char *token2 = strtok(str2, ":;,.");
+
+  while (token1 != NULL && token2 != NULL) {
+    ck_assert_str_eq(token1, token2);
+    token1 = s21_strtok(s21_NULL, ":;,.");
+    token2 = strtok(NULL, ":;,.");
+  }
+
+  ck_assert_ptr_eq(token1, token2);
+}
+END_TEST
+
+START_TEST(test_strtok_empty_string) {
+  char str1[] = "";
+  char str2[] = "";
+
+  char *token1 = s21_strtok(str1, ",");
+  char *token2 = strtok(str2, ",");
+
+  ck_assert_ptr_eq(token1, token2);
+}
+END_TEST
+
+START_TEST(test_strtok_only_delimiters) {
+  char str1[] = ",,,;;;";
+  char str2[] = ",,,;;;";
+
+  char *token1 = s21_strtok(str1, ",;");
+  char *token2 = strtok(str2, ",;");
+
+  ck_assert_ptr_eq(token1, token2);
+}
+END_TEST
+
+START_TEST(test_strcspn_basic) {
+  const char *str1 = "12345abc";
+  const char *str2 = "abcdefg";
+
+  size_t result1 = s21_strcspn(str1, str2);
+  size_t result2 = strcspn(str1, str2);
+
+  ck_assert_uint_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strcspn_first_char) {
+  const char *str1 = "Hello";
+  const char *str2 = "H";
+
+  size_t result1 = s21_strcspn(str1, str2);
+  size_t result2 = strcspn(str1, str2);
+
+  ck_assert_uint_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strcspn_no_match) {
+  const char *str1 = "12345";
+  const char *str2 = "abc";
+
+  size_t result1 = s21_strcspn(str1, str2);
+  size_t result2 = strcspn(str1, str2);
+
+  ck_assert_uint_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strcspn_empty_str2) {
+  const char *str1 = "Hello";
+  const char *str2 = "";
+
+  size_t result1 = s21_strcspn(str1, str2);
+  size_t result2 = strcspn(str1, str2);
+
+  ck_assert_uint_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_found) {
+  const char str[] = "Hello, world!";
+
+  void *result1 = s21_memchr(str, 'o', 13);
+  void *result2 = memchr(str, 'o', 13);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_not_found) {
+  const char str[] = "Hello, world!";
+
+  void *result1 = s21_memchr(str, 'z', 13);
+  void *result2 = memchr(str, 'z', 13);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_limited_search) {
+  const char str[] = "Hello, world!";
+
+  void *result1 = s21_memchr(str, 'o', 3);
+  void *result2 = memchr(str, 'o', 3);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_null_byte) {
+  const char str[] = "Hello\0world";
+
+  void *result1 = s21_memchr(str, '\0', 11);
+  void *result2 = memchr(str, '\0', 11);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_first_byte) {
+  const char str[] = "Hello";
+
+  void *result1 = s21_memchr(str, 'H', 5);
+  void *result2 = memchr(str, 'H', 5);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_last_byte) {
+  const char str[] = "Hello";
+
+  void *result1 = s21_memchr(str, 'o', 5);
+  void *result2 = memchr(str, 'o', 5);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_zero_length) {
+  const char str[] = "Hello";
+
+  void *result1 = s21_memchr(str, 'H', 0);
+  void *result2 = memchr(str, 'H', 0);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memchr_binary_data) {
+  const unsigned char data[] = {0x01, 0x02, 0x03, 0x04, 0x05};
+
+  void *result1 = s21_memchr(data, 0x03, 5);
+  void *result2 = memchr(data, 0x03, 5);
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memcmp_equal) {
+  const char str1[] = "Hello";
+  const char str2[] = "Hello";
+
+  int result1 = s21_memcmp(str1, str2, 5);
+  int result2 = memcmp(str1, str2, 5);
+
+  ck_assert_int_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memcmp_less) {
+  const char str1[] = "Hello";
+  const char str2[] = "Hxllo";
+
+  int result1 = s21_memcmp(str1, str2, 5);
+  int result2 = memcmp(str1, str2, 5);
+
+  ck_assert_int_lt(result1, 0);
+  ck_assert_int_lt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_greater) {
+  const char str1[] = "Hxllo";
+  const char str2[] = "Hello";
+
+  int result1 = s21_memcmp(str1, str2, 5);
+  int result2 = memcmp(str1, str2, 5);
+
+  ck_assert_int_gt(result1, 0);
+  ck_assert_int_gt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_partial_equal) {
+  const char str1[] = "abcde";
+  const char str2[] = "abcdf";
+
+  int result1 = s21_memcmp(str1, str2, 3);
+  int result2 = memcmp(str1, str2, 3);
+
+  ck_assert_int_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_memcmp_zero_length) {
+  const char str1[] = "Hello";
+  const char str2[] = "World";
+
+  int result1 = s21_memcmp(str1, str2, 0);
+  int result2 = memcmp(str1, str2, 0);
+
+  ck_assert_int_eq(result1, result2);
+  ck_assert_int_eq(result1, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_with_null_bytes) {
+  const char str1[] = "Hello\0World";
+  const char str2[] = "Hello\0Test";
+
+  int result1 = s21_memcmp(str1, str2, 11);
+  int result2 = memcmp(str1, str2, 11);
+
+  ck_assert_int_gt(result1, 0);
+  ck_assert_int_gt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_unsigned_bytes) {
+  const unsigned char str1[] = {0x01, 0x02, 0xFF, 0x04};
+  const unsigned char str2[] = {0x01, 0x02, 0x03, 0x04};
+
+  int result1 = s21_memcmp(str1, str2, 4);
+  int result2 = memcmp(str1, str2, 4);
+
+  ck_assert_int_gt(result1, 0);
+  ck_assert_int_gt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_binary_data) {
+  const unsigned char data1[] = {0x00, 0x01, 0x02, 0x03, 0x04};
+  const unsigned char data2[] = {0x00, 0x01, 0x02, 0x03, 0x04};
+
+  int result1 = s21_memcmp(data1, data2, 5);
+  int result2 = memcmp(data1, data2, 5);
+
+  ck_assert_int_eq(result1, result2);
+  ck_assert_int_eq(result1, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_first_byte_different) {
+  const char str1[] = "abc";
+  const char str2[] = "Abc";
+
+  int result1 = s21_memcmp(str1, str2, 3);
+  int result2 = memcmp(str1, str2, 3);
+
+  ck_assert_int_gt(result1, 0);
+  ck_assert_int_gt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_last_byte_different) {
+  const char str1[] = "abcd";
+  const char str2[] = "abce";
+
+  int result1 = s21_memcmp(str1, str2, 4);
+  int result2 = memcmp(str1, str2, 4);
+
+  ck_assert_int_lt(result1, 0);
+  ck_assert_int_lt(result2, 0);
+}
+END_TEST
+
+START_TEST(test_memcmp_identical_strings) {
+  const char str[] = "Test string for comparison";
+
+  int result1 = s21_memcmp(str, str, 26);
+  int result2 = memcmp(str, str, 26);
+
+  ck_assert_int_eq(result1, result2);
+  ck_assert_int_eq(result1, 0);
+}
+END_TEST
+
+START_TEST(test_memcpy_string) {
+  char src[] = "Hello, world!";
+  char dest1[20] = {0};
+  char dest2[20] = {0};
+
+  s21_memcpy(dest1, src, 14);
+  memcpy(dest2, src, 14);
+
+  ck_assert_mem_eq(dest1, dest2, 14);
+}
+END_TEST
+
+START_TEST(test_memcpy_integers) {
+  int src[] = {1, 2, 3, 4, 5};
+  int dest1[5] = {0};
+  int dest2[5] = {0};
+
+  s21_memcpy(dest1, src, sizeof(src));
+  memcpy(dest2, src, sizeof(src));
+
+  ck_assert_mem_eq(dest1, dest2, sizeof(src));
+}
+END_TEST
+
+START_TEST(test_memcpy_partial) {
+  char src[] = "abcdefgh";
+  char dest1[10] = {0};
+  char dest2[10] = {0};
+
+  s21_memcpy(dest1, src, 4);
+  memcpy(dest2, src, 4);
+
+  ck_assert_mem_eq(dest1, dest2, 10);
+}
+END_TEST
+
+START_TEST(test_memcpy_zero_length) {
+  char src[] = "Hello";
+  char dest1[10] = "World";
+  char dest2[10] = "World";
+
+  void *ret1 = s21_memcpy(dest1, src, 0);
+  void *ret2 = memcpy(dest2, src, 0);
+
+  ck_assert_ptr_eq(ret1, dest1);
+  ck_assert_ptr_eq(ret2, dest2);
+  ck_assert_mem_eq(dest1, dest2, 10);
+}
+END_TEST
+
+START_TEST(test_memcpy_with_null_bytes) {
+  char src[] = "Hello\0World";
+  char dest1[15] = {0};
+  char dest2[15] = {0};
+
+  s21_memcpy(dest1, src, 11);
+  memcpy(dest2, src, 11);
+
+  ck_assert_mem_eq(dest1, dest2, 11);
+}
+END_TEST
+
+START_TEST(test_memcpy_binary_data) {
+  unsigned char src[] = {0x00, 0x01, 0xFF, 0xAB, 0xCD};
+  unsigned char dest1[5] = {0};
+  unsigned char dest2[5] = {0};
+
+  s21_memcpy(dest1, src, 5);
+  memcpy(dest2, src, 5);
+
+  ck_assert_mem_eq(dest1, dest2, 5);
+}
+END_TEST
+
+START_TEST(test_memcpy_return_value) {
+  char src[] = "Test";
+  char dest[10];
+
+  void *ret1 = s21_memcpy(dest, src, 5);
+  void *ret2 = memcpy(dest, src, 5);
+
+  ck_assert_ptr_eq(ret1, dest);
+  ck_assert_ptr_eq(ret2, dest);
+}
+END_TEST
+
+START_TEST(test_memcpy_large_data) {
+  char src[1000];
+  char dest1[1000] = {0};
+  char dest2[1000] = {0};
+
+  for (int i = 0; i < 1000; i++) {
+    src[i] = (char)(i % 256);
+  }
+
+  s21_memcpy(dest1, src, 1000);
+  memcpy(dest2, src, 1000);
+
+  ck_assert_mem_eq(dest1, dest2, 1000);
+}
+END_TEST
+
+START_TEST(test_memcpy_struct) {
+  struct TestStruct {
+    int a;
+    char b;
+    double c;
+  };
+
+  struct TestStruct src = {42, 'X', 3.14};
+  struct TestStruct dest1, dest2;
+
+  s21_memcpy(&dest1, &src, sizeof(struct TestStruct));
+  memcpy(&dest2, &src, sizeof(struct TestStruct));
+
+  ck_assert_int_eq(dest1.a, dest2.a);
+  ck_assert_int_eq(dest1.b, dest2.b);
+  ck_assert_double_eq(dest1.c, dest2.c);
+}
+END_TEST
+
+START_TEST(test_memcpy_single_byte) {
+  char src = 'A';
+  char dest1, dest2;
+
+  s21_memcpy(&dest1, &src, 1);
+  memcpy(&dest2, &src, 1);
+
+  ck_assert_int_eq(dest1, dest2);
+}
+END_TEST
+
+START_TEST(test_memcpy_aligned_data) {
+  long src[] = {100L, 200L, 300L, 400L};
+  long dest1[4] = {0};
+  long dest2[4] = {0};
+
+  s21_memcpy(dest1, src, sizeof(src));
+  memcpy(dest2, src, sizeof(src));
+
+  ck_assert_mem_eq(dest1, dest2, sizeof(src));
+}
+END_TEST
+
+START_TEST(test_strerror_success) {
+  char *result1 = s21_strerror(0);
+  char *result2 = strerror(0);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_eperm) {
+  char *result1 = s21_strerror(1);
+  char *result2 = strerror(1);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_enoent) {
+  char *result1 = s21_strerror(2);
+  char *result2 = strerror(2);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_eintr) {
+  char *result1 = s21_strerror(4);
+  char *result2 = strerror(4);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_ebadf) {
+  char *result1 = s21_strerror(9);
+  char *result2 = strerror(9);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_enomem) {
+  char *result1 = s21_strerror(12);
+  char *result2 = strerror(12);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_eacces) {
+  char *result1 = s21_strerror(13);
+  char *result2 = strerror(13);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_einval) {
+  char *result1 = s21_strerror(22);
+  char *result2 = strerror(22);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_epipe) {
+  char *result1 = s21_strerror(32);
+  char *result2 = strerror(32);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_erange) {
+  char *result1 = s21_strerror(34);
+  char *result2 = strerror(34);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_last_valid) {
+#if defined(__linux__)
+  int last_errno = 133;
+#elif defined(__APPLE__) || defined(__MACH__)
+  int last_errno = 106;
+#else
+  int last_errno = 34;
+#endif
+
+  char *result1 = s21_strerror(last_errno);
+  char *result2 = strerror(last_errno);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_negative) {
+  char *result1 = s21_strerror(-1);
+  char *result2 = strerror(-1);
+
+  ck_assert_ptr_nonnull(result1);
+  ck_assert_ptr_nonnull(result2);
+}
+END_TEST
+
+START_TEST(test_strerror_large_positive) {
+  char *result1 = s21_strerror(999);
+  char *result2 = strerror(999);
+
+  ck_assert_ptr_nonnull(result1);
+  ck_assert_ptr_nonnull(result2);
+}
+END_TEST
+
+START_TEST(test_strerror_beyond_max) {
+  char *result1 = s21_strerror(200);
+
+  ck_assert_ptr_nonnull(result1);
+  ck_assert(strstr(result1, "Unknown") != NULL ||
+            strstr(result1, "unknown") != NULL);
+}
+END_TEST
+
+START_TEST(test_strerror_middle_range) {
+  char *result1 = s21_strerror(50);
+  char *result2 = strerror(50);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_eagain) {
+  char *result1 = s21_strerror(11);
+  char *result2 = strerror(11);
+  ck_assert_str_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strerror_multiple_calls) {
+  char *r1 = s21_strerror(1);
+  char *r2 = s21_strerror(2);
+  char *r3 = s21_strerror(1);
+
+  ck_assert_str_eq(r1, strerror(1));
+  ck_assert_str_eq(r2, strerror(2));
+  ck_assert_str_eq(r3, strerror(1));
+}
+END_TEST
+
+START_TEST(test_strerror_all_common_errors) {
+  for (int i = 0; i <= 34; i++) {
+    char *result1 = s21_strerror(i);
+    char *result2 = strerror(i);
+    ck_assert_str_eq(result1, result2);
+  }
+}
+END_TEST
+TCase *create_strlen_tcase(void) {
+  TCase *tc = tcase_create("strlen");
+  tcase_add_test(tc, test_s21_strlen);
+  return tc;
+}
+
+TCase *create_strncpy_tcase(void) {
+  TCase *tc = tcase_create("strncpy");
+  tcase_add_test(tc, test_s21_strncpy);
+  return tc;
+}
+
+TCase *create_strncmp_tcase(void) {
+  TCase *tc = tcase_create("strncmp");
+  tcase_add_test(tc, test_s21_strncmp);
+  return tc;
+}
+
+TCase *create_strncat_tcase(void) {
+  TCase *tc = tcase_create("strncat");
+  tcase_add_test(tc, test_s21_strncat);
+  return tc;
+}
+
+TCase *create_strchr_tcase(void) {
+  TCase *tc = tcase_create("strchr");
+  tcase_add_test(tc, test_strchr_found_first);
+  tcase_add_test(tc, test_strchr_found_middle);
+  tcase_add_test(tc, test_strchr_found_last);
+  tcase_add_test(tc, test_strchr_not_found);
+  tcase_add_test(tc, test_strchr_null_terminator);
+  tcase_add_test(tc, test_strchr_empty_string);
+  return tc;
+}
+
+TCase *create_strpbrk_tcase(void) {
+  TCase *tc = tcase_create("strpbrk");
+  tcase_add_test(tc, test_s21_strpbrk);
+  return tc;
+}
+
+TCase *create_strrchr_tcase(void) {
+  TCase *tc = tcase_create("strrchr");
+  tcase_add_test(tc, test_s21_strrchr);
+  return tc;
+}
+
+TCase *create_strstr_tcase(void) {
+  TCase *tc = tcase_create("strstr");
+  tcase_add_test(tc, test_s21_strstr);
+  return tc;
+}
+
+TCase *create_strtok_tcase(void) {
+  TCase *tc = tcase_create("strtok");
+  tcase_add_test(tc, test_strtok_basic);
+  tcase_add_test(tc, test_strtok_multiple_delimiters);
+  tcase_add_test(tc, test_strtok_various_delimiters);
+  tcase_add_test(tc, test_strtok_empty_string);
+  tcase_add_test(tc, test_strtok_only_delimiters);
+  return tc;
+}
+
+TCase *create_strcspn_tcase(void) {
+  TCase *tc = tcase_create("strcspn");
+  tcase_add_test(tc, test_strcspn_basic);
+  tcase_add_test(tc, test_strcspn_first_char);
+  tcase_add_test(tc, test_strcspn_no_match);
+  tcase_add_test(tc, test_strcspn_empty_str2);
+  return tc;
+}
+
+TCase *create_memchr_tcase(void) {
+  TCase *tc = tcase_create("memchr");
+  tcase_add_test(tc, test_memchr_found);
+  tcase_add_test(tc, test_memchr_not_found);
+  tcase_add_test(tc, test_memchr_limited_search);
+  tcase_add_test(tc, test_memchr_null_byte);
+  tcase_add_test(tc, test_memchr_first_byte);
+  tcase_add_test(tc, test_memchr_last_byte);
+  tcase_add_test(tc, test_memchr_zero_length);
+  tcase_add_test(tc, test_memchr_binary_data);
+  return tc;
+}
+
+TCase *create_memcmp_tcase(void) {
+  TCase *tc = tcase_create("memcmp");
+  tcase_add_test(tc, test_memcmp_equal);
+  tcase_add_test(tc, test_memcmp_less);
+  tcase_add_test(tc, test_memcmp_greater);
+  tcase_add_test(tc, test_memcmp_partial_equal);
+  tcase_add_test(tc, test_memcmp_zero_length);
+  tcase_add_test(tc, test_memcmp_with_null_bytes);
+  tcase_add_test(tc, test_memcmp_unsigned_bytes);
+  tcase_add_test(tc, test_memcmp_binary_data);
+  tcase_add_test(tc, test_memcmp_first_byte_different);
+  tcase_add_test(tc, test_memcmp_last_byte_different);
+  tcase_add_test(tc, test_memcmp_identical_strings);
+  return tc;
+}
+
+TCase *create_memcpy_tcase(void) {
+  TCase *tc = tcase_create("memcpy");
+  tcase_add_test(tc, test_memcpy_string);
+  tcase_add_test(tc, test_memcpy_integers);
+  tcase_add_test(tc, test_memcpy_partial);
+  tcase_add_test(tc, test_memcpy_zero_length);
+  tcase_add_test(tc, test_memcpy_with_null_bytes);
+  tcase_add_test(tc, test_memcpy_binary_data);
+  tcase_add_test(tc, test_memcpy_return_value);
+  tcase_add_test(tc, test_memcpy_large_data);
+  tcase_add_test(tc, test_memcpy_struct);
+  tcase_add_test(tc, test_memcpy_single_byte);
+  tcase_add_test(tc, test_memcpy_aligned_data);
+  return tc;
+}
+
+TCase *create_strerror_tcase(void) {
+  TCase *tc = tcase_create("strerror");
+  tcase_add_test(tc, test_strerror_success);
+  tcase_add_test(tc, test_strerror_eperm);
+  tcase_add_test(tc, test_strerror_enoent);
+  tcase_add_test(tc, test_strerror_eintr);
+  tcase_add_test(tc, test_strerror_ebadf);
+  tcase_add_test(tc, test_strerror_enomem);
+  tcase_add_test(tc, test_strerror_eacces);
+  tcase_add_test(tc, test_strerror_einval);
+  tcase_add_test(tc, test_strerror_epipe);
+  tcase_add_test(tc, test_strerror_erange);
+  tcase_add_test(tc, test_strerror_last_valid);
+  tcase_add_test(tc, test_strerror_negative);
+  tcase_add_test(tc, test_strerror_large_positive);
+  tcase_add_test(tc, test_strerror_beyond_max);
+  tcase_add_test(tc, test_strerror_middle_range);
+  tcase_add_test(tc, test_strerror_eagain);
+  tcase_add_test(tc, test_strerror_multiple_calls);
+  tcase_add_test(tc, test_strerror_all_common_errors);
+  return tc;
+}
+
+Suite *strlen_suite(void) {
+  Suite *s = suite_create("s21_string");
+
+  suite_add_tcase(s, create_strlen_tcase());
+  suite_add_tcase(s, create_strncpy_tcase());
+  suite_add_tcase(s, create_strncmp_tcase());
+  suite_add_tcase(s, create_strncat_tcase());
+  suite_add_tcase(s, create_strchr_tcase());
+  suite_add_tcase(s, create_strpbrk_tcase());
+  suite_add_tcase(s, create_strrchr_tcase());
+  suite_add_tcase(s, create_strstr_tcase());
+  suite_add_tcase(s, create_strtok_tcase());
+  suite_add_tcase(s, create_strcspn_tcase());
+  suite_add_tcase(s, create_memchr_tcase());
+  suite_add_tcase(s, create_memcmp_tcase());
+  suite_add_tcase(s, create_memcpy_tcase());
+  suite_add_tcase(s, create_strerror_tcase());
 
   return s;
 }
 
 int main(void) {
   int number_failed = 0;
-  Suite* s;
-  SRunner* sr;
+  Suite *s;
+  SRunner *sr;
 
   s = strlen_suite();
   sr = srunner_create(s);
 
-  srunner_run_all(sr, CK_NORMAL);
+  srunner_run_all(sr, CK_VERBOSE);
   number_failed = srunner_ntests_failed(sr);
   srunner_free(sr);
   return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
