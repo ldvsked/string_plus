@@ -16,10 +16,8 @@ typedef struct {
   char length;
   char specifier;
 } Format_info;
-// МАРИЯ РАЗОБРАТЬСЯ!!!!!!!
-int process_value(
-    char **str, Format_info *info,
-    va_list args);  // хер его знает на какое место эти функцию ставить в списке
+
+int process_value(char **str, Format_info *info, va_list args);
 int int_to_str(char **str, long long arg, int precision, int width, int is_int,
                Flag flags);
 int func_for_width(char **str, int width, int i, int is_negative);
@@ -72,8 +70,6 @@ int specifier_processing(char **str, const char **format, va_list args) {
   Format_info format_info = {flags, 0, 6, 0, '0'};
 
   //%[флаги][ширина][.точность][длина]спецификатор
-
-  // надо все распарсить а потом обработать
 
   // если не валидный спецификатор то просто записываем строку как есть
   // аргумент не трогаем
@@ -185,7 +181,7 @@ long long float_to_int(double arg, int precision) {
 }
 
 int int_to_str(char **str, long long arg, int precision, int width, int is_int,
-               Flag flags) {  // тут Бога нет...
+               Flag flags) {
   int count = 0;
   int i = 0;
   int space;
@@ -201,7 +197,7 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
     arg /= 10;
     i++;
   } while (arg > 0);
-  if (is_int) {  // танцы с бубном
+  if (is_int) {
     reserve = precision;
     precision = 0;
     space = reserve - i;
@@ -222,7 +218,7 @@ int int_to_str(char **str, long long arg, int precision, int width, int is_int,
 
   count += process_digits(str, arr, i, precision, is_int, space);
 
-  if (flags.minus && width > precision)  // обратные танцы с бубном
+  if (flags.minus && width > precision)
     count += for_flag_minus(str, width, is_int, i, space, is_negative, flags);
   return count;
 }
@@ -283,7 +279,6 @@ int func_for_width(char **str, int width, int i,
   int how_much_space = width - i;
 
   if (is_negative) how_much_space--;
-  // if (precision > 0) how_much_space--;
 
   if (how_much_space < 0) how_much_space = 0;
 
