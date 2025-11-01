@@ -107,14 +107,68 @@ START_TEST(test_s21_strncat) {
   ck_assert_str_eq(s21_buffer2, native_buffer2);
 }
 
-START_TEST(test_s21_strchr) {
+START_TEST(test_strchr_found_first) {
   const char* str = "Hello, world!";
-  char* s21_pos;
-  s21_pos = s21_strchr(str, 'o');
-  char* native_pos;
-  native_pos = strchr(str, 'o');
-  ck_assert_ptr_eq(s21_pos, native_pos);  // будет работать?
+
+  char* result1 = s21_strchr(str, 'H');
+  char* result2 = strchr(str, 'H');
+
+  ck_assert_ptr_eq(result1, result2);
 }
+END_TEST
+
+START_TEST(test_strchr_found_middle) {
+  const char* str = "Hello, world!";
+
+  char* result1 = s21_strchr(str, 'o');
+  char* result2 = strchr(str, 'o');
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strchr_found_last) {
+  const char* str = "Hello, world!";
+
+  char* result1 = s21_strchr(str, '!');
+  char* result2 = strchr(str, '!');
+
+  ck_assert_ptr_eq(result1, result2);
+}
+END_TEST
+
+START_TEST(test_strchr_not_found) {
+  const char* str = "Hello, world!";
+
+  char* result1 = s21_strchr(str, 'z');
+  char* result2 = strchr(str, 'z');
+
+  ck_assert_ptr_eq(result1, result2);
+  ck_assert_ptr_null(result1);
+}
+END_TEST
+
+START_TEST(test_strchr_null_terminator) {
+  const char* str = "Hello";
+
+  char* result1 = s21_strchr(str, '\0');
+  char* result2 = strchr(str, '\0');
+
+  ck_assert_ptr_eq(result1, result2);
+  ck_assert_ptr_nonnull(result1);
+}
+END_TEST
+
+START_TEST(test_strchr_empty_string) {
+  const char* str = "";
+
+  char* result1 = s21_strchr(str, 'a');
+  char* result2 = strchr(str, 'a');
+
+  ck_assert_ptr_eq(result1, result2);
+  ck_assert_ptr_null(result1);
+}
+END_TEST
 
 START_TEST(test_s21_strpbrk) {
   const char* str1 = "Hello, world!";
@@ -219,7 +273,13 @@ Suite* strlen_suite(void) {
   suite_add_tcase(s, tc_strncat);
 
   tc_strchr = tcase_create("strchr");
-  tcase_add_test(tc_strchr, test_s21_strchr);
+  tcase_add_test(tc_strchr, test_strchr_found_first);
+  tcase_add_test(tc_strchr, test_strchr_found_middle);
+  tcase_add_test(tc_strchr, test_strchr_found_last);
+  tcase_add_test(tc_strchr, test_strchr_not_found);
+  tcase_add_test(tc_strchr, test_strchr_null_terminator);
+  tcase_add_test(tc_strchr, test_strchr_empty_string);
+  tcase_add_test(tc_strchr, test_strchr_found_first);
   suite_add_tcase(s, tc_strchr);
 
   tc_strpbrk = tcase_create("strpbrk");
@@ -245,7 +305,7 @@ int main(void) {
   s = strlen_suite();
   sr = srunner_create(s);
 
-  srunner_run_all(sr, CK_VERBOSE);  // or CK_NORMAL?
+  srunner_run_all(sr, CK_NORMAL);
   number_failed = srunner_ntests_failed(sr);
   srunner_free(sr);
   return (number_failed == 0) ? EXIT_SUCCESS : EXIT_FAILURE;
