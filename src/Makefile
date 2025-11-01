@@ -1,15 +1,15 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -std=c11
-ADD = `pkg-config --cflags --libs check`
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
+CHECK_LIBS = -lcheck -lm -lpthread -lrt -lsubunit
 
-all: test
+all: s21_string.a build_test
 
-test: s21_string.a build_test
+test: build_test
 	./test
 
-build_test : ../tests/test_s21_sprintf.c ../tests/test_s21_sprintf_edge.c
-	$(CC) $(CFLAGS) ../tests/test_s21_sprintf_edge.c ../tests/test_s21_sprintf.c s21_string.a -o test $(ADD)
+build_test: ../tests/test_s21_sprintf.c ../tests/test_s21_sprintf_edge.c
+	$(CC) $(CFLAGS) ../tests/test_s21_sprintf_edge.c ../tests/test_s21_sprintf.c s21_string.a -o test $(CHECK_LIBS)
 
 s21_sprintf.o: s21_sprintf.c s21_string.h
 	$(CC) $(CFLAGS) -c s21_sprintf.c -o s21_sprintf.o
@@ -20,13 +20,13 @@ s21_string.a: s21_sprintf.o
 gcov_report: clean
 	$(CC) $(CFLAGS) $(GCOV_FLAGS) -c s21_sprintf.c -o s21_sprintf.o
 	ar rcs s21_string.a s21_sprintf.o
-	$(CC) $(CFLAGS) $(GCOV_FLAGS) ../tests/test_s21_sprintf_edge.c ../tests/test_s21_sprintf.c s21_string.a -o test $(ADD)
+	$(CC) $(CFLAGS) $(GCOV_FLAGS) ../tests/test_s21_sprintf_edge.c ../tests/test_s21_sprintf.c s21_string.a -o test $(CHECK_LIBS)
 	./test
 	gcovr -r . --html --html-details -o coverage.html
 	@echo "Report was created"
 
 valgrind: s21_string.a build_test
-	valgrind --tool=memcheck --leak-check=yes  ./test
+	valgrind --tool=memcheck --leak-check=yes ./test
 
 clean:
 	rm -rf s21_sprintf.o
