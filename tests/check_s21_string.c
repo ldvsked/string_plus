@@ -1064,7 +1064,6 @@ START_TEST(test_to_upper_empty) {
 }
 END_TEST
 
-
 START_TEST(test_insert_end) {
   char *result = (char *)s21_insert("Hello", " World", 5);
   ck_assert_str_eq(result, "Hello World");
@@ -1097,9 +1096,6 @@ START_TEST(test_insert_null_str) {
   ck_assert_ptr_null(result);
 }
 END_TEST
-
-
-
 
 START_TEST(test_trim_spaces_left) {
   char *result = (char *)s21_trim("  Hello", s21_NULL);
@@ -1177,7 +1173,6 @@ START_TEST(test_to_lower_basic) {
 }
 END_TEST
 
-
 START_TEST(test_to_lower_empty) {
   char *result = (char *)s21_to_lower("");
   ck_assert_str_eq(result, "");
@@ -1190,8 +1185,6 @@ START_TEST(test_to_lower_null) {
   ck_assert_ptr_null(result);
 }
 END_TEST
-
-
 
 TCase *create_to_upper_tcase(void) {
   TCase *tc = tcase_create("to_upper");
@@ -1232,7 +1225,6 @@ TCase *create_trim_tcase(void) {
   tcase_add_test(tc, test_trim_custom_empty_string);
   return tc;
 }
-
 
 Suite *strlen_suite(void) {
   Suite *s = suite_create("s21_string");
