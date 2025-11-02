@@ -6,7 +6,7 @@ CHECK_LIBS = -lcheck -lm -lpthread -lrt -lsubunit
 SRCS = s21_memchr.c s21_memcmp.c s21_memcpy.c s21_memset.c \
        s21_sprintf.c s21_strchr.c s21_strcspn.c s21_strerror.c \
        s21_strlen.c s21_strncat.c s21_strncmp.c s21_strncpy.c \
-       s21_strpbrk.c s21_strrchr.c s21_strstr.c s21_strtok.c
+       s21_strpbrk.c s21_strrchr.c s21_strstr.c s21_strtok.c s21_to_lower.c s21_to_upper.c s21_trim.c s21_insert.c
 
 OBJS = $(SRCS:.c=.o)
 
@@ -44,7 +44,7 @@ valgrind: s21_string.a
 	valgrind --tool=memcheck --leak-check=yes --show-leak-kinds=all ./test_string
 
 lint:
-	clang-format -i *.c *.h ../tests/*.c
+	clang-format-18 -i *.c *.h ../tests/*.c
 
 clean:
 	rm -rf *.o *.a test_string test_sprintf
