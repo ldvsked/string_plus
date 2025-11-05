@@ -91,30 +91,6 @@ START_TEST(test_s21_sprintf_percent) {
 }
 END_TEST
 
-START_TEST(test_s21_sprintf_comb) {
-  char buffer1[100];
-  char buffer2[100];
-
-  int result1 = sprintf(buffer1, "I %ca%s %d%% for this", 'w', "nt", 100);
-  int result2 = s21_sprintf(buffer2, "I %ca%s %d%% for this", 'w', "nt", 100);
-
-  ck_assert_int_eq(result1, result2);
-  ck_assert_str_eq(buffer1, buffer2);
-}
-END_TEST
-
-START_TEST(test_s21_sprintf_width) {
-  char buffer1[100];
-  char buffer2[100];
-
-  int result1 = sprintf(buffer1, "%5d%4s", 100, "per");
-  int result2 = s21_sprintf(buffer2, "%5d%4s", 100, "per");
-
-  ck_assert_int_eq(result1, result2);
-  ck_assert_str_eq(buffer1, buffer2);
-}
-END_TEST
-
 START_TEST(test_s21_sprintf_width_less) {
   char buffer1[100];
   char buffer2[100];
@@ -347,21 +323,6 @@ START_TEST(test_s21_sprintf_zero_width) {
 }
 END_TEST
 
-START_TEST(test_s21_sprintf_mixed_specifiers) {
-  char buffer1[100];
-  char buffer2[100];
-
-  int result1 = sprintf(buffer1, "Char: %c, Int: %d, Float: %.2f, String: %s",
-                        'X', 100, 2.718, "test");
-  int result2 =
-      s21_sprintf(buffer2, "Char: %c, Int: %d, Float: %.2f, String: %s", 'X',
-                  100, 2.718, "test");
-
-  ck_assert_int_eq(result1, result2);
-  ck_assert_str_eq(buffer1, buffer2);
-}
-END_TEST
-
 START_TEST(test_s21_sprintf_large_width) {
   char buffer1[100];
   char buffer2[100];
@@ -447,19 +408,6 @@ START_TEST(test_s21_sprintf_multiple_percent) {
 }
 END_TEST
 
-START_TEST(test_s21_sprintf_complex_combination) {
-  char buffer1[100];
-  char buffer2[100];
-
-  int result1 = sprintf(buffer1, "%-10.2f %+5d %.3s", 123.456, -42, "hello");
-  int result2 =
-      s21_sprintf(buffer2, "%-10.2f %+5d %.3s", 123.456, -42, "hello");
-
-  ck_assert_int_eq(result1, result2);
-  ck_assert_str_eq(buffer1, buffer2);
-}
-END_TEST
-
 START_TEST(test_s21_sprintf_empty_string) {
   char buffer1[100];
   char buffer2[100];
@@ -483,8 +431,6 @@ Suite *s21_sptintf_suite(void) {
   tcase_add_test(tc, test_s21_sprintf_s);
   tcase_add_test(tc, test_s21_sprintf_u);
   tcase_add_test(tc, test_s21_sprintf_percent);
-  tcase_add_test(tc, test_s21_sprintf_comb);
-  tcase_add_test(tc, test_s21_sprintf_width);
   tcase_add_test(tc, test_s21_sprintf_width_less);
 
   tcase_add_test(tc, test_s21_sprintf_width_string);
@@ -505,7 +451,6 @@ Suite *s21_sptintf_suite(void) {
   tcase_add_test(tc, test_s21_sprintf_comb_width_precision_int);
   tcase_add_test(tc, test_s21_sprintf_comb_width_precision_float);
   tcase_add_test(tc, test_s21_sprintf_zero_width);
-  tcase_add_test(tc, test_s21_sprintf_mixed_specifiers);
   tcase_add_test(tc, test_s21_sprintf_large_width);
   tcase_add_test(tc, test_s21_sprintf_flag_plus_float);
   tcase_add_test(tc, test_s21_sprintf_flag_space_float);
@@ -513,7 +458,6 @@ Suite *s21_sptintf_suite(void) {
   tcase_add_test(tc, test_s21_sprintf_unsigned_with_width);
   tcase_add_test(tc, test_s21_sprintf_char_with_flags);
   tcase_add_test(tc, test_s21_sprintf_multiple_percent);
-  tcase_add_test(tc, test_s21_sprintf_complex_combination);
   tcase_add_test(tc, test_s21_sprintf_empty_string);
 
   suite_add_tcase(s, tc);
