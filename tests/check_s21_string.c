@@ -1057,9 +1057,36 @@ START_TEST(test_to_upper_basic) {
 }
 END_TEST
 
+START_TEST(test_to_upper_mixed_case) {
+  char *result = (char *)s21_to_upper("HeLLo WoRLd");
+  ck_assert_str_eq(result, "HELLO WORLD");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_upper_with_numbers) {
+  char *result = (char *)s21_to_upper("hello123world");
+  ck_assert_str_eq(result, "HELLO123WORLD");
+  free(result);
+}
+END_TEST
+
 START_TEST(test_to_upper_empty) {
   char *result = (char *)s21_to_upper("");
   ck_assert_str_eq(result, "");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_upper_null) {
+  void *result = s21_to_upper(s21_NULL);
+  ck_assert_ptr_null(result);
+}
+END_TEST
+
+START_TEST(test_to_upper_special_chars) {
+  char *result = (char *)s21_to_upper("hello!@#$");
+  ck_assert_str_eq(result, "HELLO!@#$");
   free(result);
 }
 END_TEST
@@ -1189,7 +1216,11 @@ END_TEST
 TCase *create_to_upper_tcase(void) {
   TCase *tc = tcase_create("to_upper");
   tcase_add_test(tc, test_to_upper_basic);
+  tcase_add_test(tc, test_to_upper_mixed_case);
+  tcase_add_test(tc, test_to_upper_with_numbers);
   tcase_add_test(tc, test_to_upper_empty);
+  tcase_add_test(tc, test_to_upper_null);
+  tcase_add_test(tc, test_to_upper_special_chars);
   return tc;
 }
 
