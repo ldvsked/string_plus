@@ -6,8 +6,7 @@ char *s21_strncpy(char *dest, const char *src, s21_size_t n) {
     dest[i] = src[i];
     i++;
   }
-  while (i < n) {  // <= это костыль? если < то надо вручную вне функции в
-                   // тестах дописывать '\0
+  while (i < n) {
     dest[i] = '\0';
     i++;
   }
