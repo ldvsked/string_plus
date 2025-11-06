@@ -1050,6 +1050,182 @@ TCase *create_memset_tcase(void) {
   return tc;
 }
 
+START_TEST(test_to_upper_basic) {
+  char *result = (char *)s21_to_upper("hello");
+  ck_assert_str_eq(result, "HELLO");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_upper_empty) {
+  char *result = (char *)s21_to_upper("");
+  ck_assert_str_eq(result, "");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_insert_end) {
+  char *result = (char *)s21_insert("Hello", " World", 5);
+  ck_assert_str_eq(result, "Hello World");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_insert_empty_src) {
+  char *result = (char *)s21_insert("", "Hello", 0);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_insert_empty_str) {
+  char *result = (char *)s21_insert("Hello", "", 2);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_insert_null_src) {
+  void *result = s21_insert(s21_NULL, "test", 0);
+  ck_assert_ptr_null(result);
+}
+END_TEST
+
+START_TEST(test_insert_null_str) {
+  void *result = s21_insert("test", s21_NULL, 0);
+  ck_assert_ptr_null(result);
+}
+END_TEST
+
+START_TEST(test_trim_spaces_left) {
+  char *result = (char *)s21_trim("  Hello", s21_NULL);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_spaces_right) {
+  char *result = (char *)s21_trim("Hello  ", s21_NULL);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_custom_chars) {
+  char *result = (char *)s21_trim("***Hello***", "*");
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_multiple_custom_chars) {
+  char *result = (char *)s21_trim("***Hello***", "*");
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_empty_after_trim) {
+  char *result = (char *)s21_trim("     ", s21_NULL);
+  ck_assert_str_eq(result, "");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_empty_string) {
+  char *result = (char *)s21_trim("", s21_NULL);
+  ck_assert_str_eq(result, "");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_null_src) {
+  void *result = s21_trim(s21_NULL, s21_NULL);
+  ck_assert_ptr_null(result);
+}
+END_TEST
+
+START_TEST(test_trim_no_trim_needed) {
+  char *result = (char *)s21_trim("Hello", s21_NULL);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_tabs_and_newlines) {
+  char *result = (char *)s21_trim("\t\nHello\t\n", s21_NULL);
+  ck_assert_str_eq(result, "Hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_trim_custom_empty_string) {
+  char *result = (char *)s21_trim("abc", "");
+  ck_assert_str_eq(result, "abc");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_lower_basic) {
+  char *result = (char *)s21_to_lower("HELLO");
+  ck_assert_str_eq(result, "hello");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_lower_empty) {
+  char *result = (char *)s21_to_lower("");
+  ck_assert_str_eq(result, "");
+  free(result);
+}
+END_TEST
+
+START_TEST(test_to_lower_null) {
+  void *result = s21_to_lower(s21_NULL);
+  ck_assert_ptr_null(result);
+}
+END_TEST
+
+TCase *create_to_upper_tcase(void) {
+  TCase *tc = tcase_create("to_upper");
+  tcase_add_test(tc, test_to_upper_basic);
+  tcase_add_test(tc, test_to_upper_empty);
+  return tc;
+}
+
+TCase *create_to_lower_tcase(void) {
+  TCase *tc = tcase_create("to_lower");
+  tcase_add_test(tc, test_to_lower_basic);
+  tcase_add_test(tc, test_to_lower_empty);
+  tcase_add_test(tc, test_to_lower_null);
+  return tc;
+}
+
+TCase *create_insert_tcase(void) {
+  TCase *tc = tcase_create("insert");
+  tcase_add_test(tc, test_insert_end);
+  tcase_add_test(tc, test_insert_empty_src);
+  tcase_add_test(tc, test_insert_empty_str);
+  tcase_add_test(tc, test_insert_null_src);
+  tcase_add_test(tc, test_insert_null_str);
+  return tc;
+}
+
+TCase *create_trim_tcase(void) {
+  TCase *tc = tcase_create("trim");
+  tcase_add_test(tc, test_trim_spaces_left);
+  tcase_add_test(tc, test_trim_spaces_right);
+  tcase_add_test(tc, test_trim_custom_chars);
+  tcase_add_test(tc, test_trim_multiple_custom_chars);
+  tcase_add_test(tc, test_trim_empty_after_trim);
+  tcase_add_test(tc, test_trim_empty_string);
+  tcase_add_test(tc, test_trim_null_src);
+  tcase_add_test(tc, test_trim_no_trim_needed);
+  tcase_add_test(tc, test_trim_tabs_and_newlines);
+  tcase_add_test(tc, test_trim_custom_empty_string);
+  return tc;
+}
+
 Suite *strlen_suite(void) {
   Suite *s = suite_create("s21_string");
 
@@ -1068,6 +1244,10 @@ Suite *strlen_suite(void) {
   suite_add_tcase(s, create_memcpy_tcase());
   suite_add_tcase(s, create_memset_tcase());
   suite_add_tcase(s, create_strerror_tcase());
+  suite_add_tcase(s, create_to_upper_tcase());
+  suite_add_tcase(s, create_to_lower_tcase());
+  suite_add_tcase(s, create_insert_tcase());
+  suite_add_tcase(s, create_trim_tcase());
 
   return s;
 }
