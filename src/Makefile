@@ -44,7 +44,7 @@ valgrind: s21_string.a
 	valgrind --tool=memcheck --leak-check=yes --show-leak-kinds=all ./test_string
 
 lint:
-	clang-format-18 -i *.c *.h ../tests/*.c
+	clang-format -i *.c *.h ../tests/*.c
 
 clean:
 	rm -rf *.o *.a test_string test_sprintf
